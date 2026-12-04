@@ -8,7 +8,7 @@ Inhalte werden auch über Pages CMS (app.pagescms.org) vom Team bearbeitet.
 - `inhalt/kontakt.json` – Name, Untertitel, Hinweis, Adresse, Mail, Instagram, `bald` (true = nur Bald-Seite mit `bald_text`, ganze Seite unter `/?vorschau` mit Entwürfen, `/?ansicht` ohne Entwürfe)
 - Instagram: `instagram` in `kontakt.json` = Profil-Link im Fuss, öffentlich nur mit `instagram_zeigen: true` (sonst nur in `?vorschau`/`?ansicht`). Pro Projekt: Feld `instagram` = Link zum Beitrag («Mehr dazu auf Instagram»).
 - Laufschrift unter dem Namen: `laufschrift` in `kontakt.json` (z.B. «In Entstehung · Work in Progress»), öffentlich nur mit `laufschrift_zeigen: true`, sonst nur in `?vorschau`/`?ansicht`.
-- `inhalt/programm.json` – Programm (Link «Programm» oben rechts, Seite `#programm`): Termine mit `wann` (Freitext), `wo` (Ort, z.B. «Stand Adväntsgass, Rheingasse» oder später «Zum Schwarzen Bären, Gaststube» / «Zum Schwarzen Bären, Sääli»), `bis` (ISO-Datum, danach rutscht der Termin nach unten unter «Vorbei»), `titel`, `info`, `projekt` (ID → Zeile verlinkt). Öffentlich nur mit `zeigen: true`, sonst nur in `?vorschau`/`?ansicht`.
+- `inhalt/programm.json` – Programm (Link «Programm» oben rechts, Seite `#programm`): Termine mit `wann` (Freitext), `wo` (Ort, z.B. «Stand Adväntsgass, Rheingasse» oder später «Zum Schwarzen Bären, Gaststube» / «Zum Schwarzen Bären, Sääli»), `bis` (ISO-Datum, danach rutscht der Termin nach unten unter «Vorbei»), `titel`, `info`, `projekt` (ID → Zeile verlinkt). Öffentlich (`zeigen: true`).
 - `inhalt/presse.json` – Presse (Link «Presse» oben rechts, Seite `#presse`): `berichte` mit `datum`, `medium`, `titel`, `text` (optional), `link`; neueste zuerst. Öffentlich seit 27.11.2026 (`zeigen: true`).
 - `inhalt/danke.json` – Seite «Netzwerk» (früher «Danke», Adresse bleibt #danke; Gruppen mit Einträgen)
 - Netzwerk-Seiten `#netzwerk/<name>` (app.js `oeffneNetzwerkEintrag`): Klick auf einen Namen zeigt Rolle, Webseite und «Mitgewirkt bei» (Projekte wie im Archiv). Treffer automatisch über gleichen Namen oder gleiche Webseite in den Projekt-Listen, zusätzlich Feld `projekte` (IDs) pro Eintrag. Öffentlich seit 23.11.2026 (`seiten_zeigen: true` in danke.json; aus = Namen verlinken direkt auf die Webseite).
@@ -40,8 +40,65 @@ Inhalte werden auch über Pages CMS (app.pagescms.org) vom Team bearbeitet.
 2. Texte als Word-Datei (.docx) ausgeben, gegliedert wie im CMS: Titel, Untertitel, Text, Listen («Name – Rolle · Link»), Bildlegenden.
 3. Christoph korrigiert im Korrekturmodus und kommentiert offene Fragen.
 4. Die korrigierte .docx übernehmen: Änderungen einsetzen, offensichtliche Tippfehler korrigieren, Kommentare als offene Punkte auflisten statt raten.
-- Ansprache auf der Seite: Ihr-Form. Danke-Seite: Name = Betrieb (nur ohne Betrieb Personenname), Rolle in Stichworten, Ansprechpersonen am Schluss «mit Vorname».
+- Ansprache auf der Seite: Ihr-Form. Netzwerk-Seite: Name = Betrieb (nur ohne Betrieb Personenname), Rolle in Stichworten, Ansprechpersonen am Schluss «mit Vorname».
 
 ## Instagram-Pakete: /media/
 `media/index.html` baut für jedes Projekt automatisch ein Paket aus `inhalt/projekte.json`: Titelkachel (Canvas, 1080×1350), Video (`video_instagram` falls vorhanden, sonst `video`), alle Fotos auf 4:5 zugeschnitten, Textvorschlag mit Kopierknopf. Nicht verlinkt, noindex. Entwürfe nur mit `/media/?vorschau`.
 Nach dem Posten den Link zum Beitrag im Feld `instagram` des Projekts eintragen.
+
+## Freigabe-Ablauf (gilt für alle Anfragen)
+- Anfragen dürfen alle im Team stellen (Christoph, Nora, Valentin, Thomas). Entscheiden und freigeben tut **nur Thomas**.
+- Neues und grössere Änderungen zuerst als Entwurf bauen, sichtbar nur unter `https://www.zumschwarzenbaeren.ch/?vorschau`:
+  - neues Projekt: `status: offline`
+  - neues Foto in bestehendem Projekt: `entwurf: true` am Bild
+  - neue Funktion: hinter einem Schalter (`…_zeigen`) oder nur bei `VORSCHAU` aktiv
+- Kleine Korrekturen, die Thomas ausdrücklich so bestellt (Tippfehler, Satz streichen, Legende ändern), direkt online.
+- Nach jeder Änderung: lokal prüfen, committen, pushen, dann den Link schicken (Vorschau-Link bei Entwürfen, sonst direkter Projekt-Link `zumschwarzenbaeren.ch/<id>`), mit kurzer Liste, was geändert wurde.
+- Freigabe durch Thomas = Entwurfsmarkierung entfernen (`status: aktuell`, `entwurf` weg, Schalter an).
+- Commits mit `git -c user.name="Thomas Keller" -c user.email="thomaskeller-bis@users.noreply.github.com"`, vorher immer `git pull --rebase`.
+
+## Fotos
+- Personen gut erkennbar → erst nach Einverständnis öffentlich. Im Zweifel `entwurf: true` und bei Thomas nachfragen.
+- Keine Bilder aus dem Internet ohne Rechte. Presseartikel nie kopieren (Text gehört der Zeitung): nur Titel, Lead oder ein, zwei kurze Zitate mit Quelle und Link.
+- Aufbereiten: EXIF-Drehung anwenden, längste Seite 1600 px, JPG Qualität ca. 84, progressive. Hochformat bevorzugt (2:3); Querformat bei Bedarf auf 2:3 zuschneiden, wichtiger Bildteil bleibt drin.
+- Dateinamen fortlaufend im Projektordner (z.B. `bilder/advaentsgass/cl-28.jpg`), bestehende Dateien nicht umbenennen.
+- Bildlegenden kurz, sachlich, immer auch `text_en`. Bei Gerichten die Bestandteile wie auf der Karte.
+- Bildnummern auf der Seite (z.B. «02–14») = Projektnummer–Position. Sie rücken nach, wenn ein Bild entfernt wird. Wenn Thomas «02–14 wegnehmen» schreibt, ist die aktuelle Position auf der Live-Seite gemeint (Index 13 in `bilder`).
+- Kapitel/Stichworte (siehe Projekt-Felder): Reihenfolge der Stichwort-Knöpfe über Projekt-Feld `stichworte` (Adväntsgass: Gerichte zuerst). Fotos der Adväntsgass nur von Claudia Link (einheitliche Bildsprache).
+
+## Nummerierung der Projekte
+- `nummer` ist fest und wird nie geändert, auch nicht im Archiv. Neue Projekte bekommen die nächste freie Nummer (Stand Dez. 2026: 01 Team, 02 Adväntsgass, 03 Clubkarte, 04 Eröffnung (Entwurf), 05 Tapas (Archiv), 06 Mieterapéro (Archiv), 07 Prozess, 08 Gastronomie → nächste: 09).
+- Reihenfolge in `projekte.json` = Reihenfolge auf dem Handy. Auf dem Computer werden die Kacheln zufällig verteilt (werden bei Platzmangel automatisch kleiner).
+
+## Sprache und Begriffe
+- Schweizer Hochdeutsch, «ss», Ihr-Form (Ausnahme: Clubkarte-Text spricht mit «du»). Keine Werbesprache.
+- Schreibweisen: «Zum Schwarzen Bären» (Lokal), «der Bär» im Text, «Adväntsgass», «FOODTURE BÄREN», «8Bar», «Zum Schmalen Wurf», «Bärmut» (nicht Bärmuth), «Gaststube» und «Sääli» für die Räume im Bären, «Lenard» (Lenny) Schroeder.
+- BaselCircular und andere Geldgeber: immer «unterstützt», nie «fördert/gefördert» (Vorgabe von Wanda).
+- Thomas Keller steht bewusst in keiner Partner- oder Mitwirkendenliste.
+- Englische Fassung (`_en`) bei jedem neuen Text gleich mitliefern.
+
+## Gestaltung
+- Weiss, Schibsted Grotesk, dünne Linien, keine Effekte. Nacht-Version schwarz-weiss (Fotos grau).
+- Newsletter = schwarzer Punkt auf der Startseite. Der Bären-Sticker (`bilder/newsletter/baer-sticker.png`, Stil `.sticker-kachel`) ist vorbereitet, aber nicht aktiv.
+- Kachelgrössen pro Projekt über `kachel` (Clubkarte 0.65, Prozess 0.85).
+- Bildlegenden brechen um statt breiter als das Bild zu werden.
+
+## Prüfen vor dem Push
+- `node --check app.js`, `.pages.yml` mit YAML-Parser laden.
+- Playwright mit `chromium.launch({executablePath:'/opt/pw-browsers/chromium'})`, lokal `python3 -m http.server 8765`; Desktop (1400 px) und Handy (390 px) ansehen, `document.documentElement.scrollWidth` darf auf dem Handy nicht grösser als 390 sein.
+
+## Weitere Seiten im Repo
+- `firma/` = baerimschafspelz.ch (Impressum/Datenschutz über `#impressum`, Seite passt auf einen Bildschirm).
+- `entwurf/welten/` = alter Entwurf, nicht verlinkt.
+- `media/` = Instagram-Pakete (siehe unten).
+- Statistik: Vercel Web Analytics ist nicht aktiv. Falls eingeschaltet: Satz im Datenschutz (DE/EN) ergänzen.
+
+## Offene Punkte (Stand 4.12.2026)
+- Englische Version öffentlich schalten? (`englisch_zeigen`, Übersetzungen der neuen Texte prüfen)
+- Webseiten fehlen noch für: Getränkekollektiv, PomPom Basel, Elena Palumbo.
+- Schreibweise Stephan/Stefan Schmidlin klären.
+- BaselCircular-Logo auf der Adväntsgass-Seite (Fördervereinbarung verlangt Logo).
+- Adventskalender: Uhrzeiten und Texte pro Abend nachtragen, nach Abschluss Adväntsgass ins Archiv?
+- Kapitel «Betrieb» der Adväntsgass: Fotos von Claudia Link folgen.
+- BaZ-Artikel: Geschenk-Link oder Erlaubnis für PDF bei der Redaktion.
+- Clubkarte: Lieferung Ende Dezember, danach Text anpassen (Bezug an der Bar / online).
