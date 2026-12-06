@@ -762,3 +762,6 @@ body:has(.detail:not([hidden])) .haut-schalter { display: none; }
 @media (max-width: 720px), (max-height: 560px) { .haut-kleister .projekt.punkt { width: 120px; } }
 .haut-kleister .detail-text h1 + * { margin-top: 10px; }
 @media (max-width: 720px) { .kopf-links:has(.bilder-knopf:not([hidden])) { gap: 18px; } }
+/* Nur Bilder: Startseite darf auch auf dem Computer scrollen (sonst auf einen Bildschirm begrenzt) */
+.nur-bilder body:not(.vorschau) { height: auto; min-height: 100vh; overflow: visible; display: block; }
+.nur-bilder body:not(.vorschau) .buehne { margin-block: 0; }
