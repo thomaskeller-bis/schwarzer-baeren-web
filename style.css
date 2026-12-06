@@ -683,14 +683,13 @@ body:has(.detail:not([hidden])) .haut-schalter { display: none; }
 .bilder-knopf svg { fill: none; stroke: currentColor; stroke-width: 1; stroke-linejoin: round; display: block; }
 .bilder-knopf[aria-pressed="true"] svg path { fill: currentColor; }
 .bilder-knopf[aria-pressed="true"] svg circle { stroke: var(--papier); }
+.bilder-knopf:focus { outline: none; }
 .bilder-knopf:focus-visible { outline: 1px solid var(--tinte); outline-offset: 4px; }
 @media (max-width: 720px) {
   .sprache[hidden] + .bilder-knopf { margin-left: auto; }
   .bilder-knopf:not([hidden]) + .schalter { margin-left: 0; padding-left: 0; }
 }
 .nur-bilder .buehne { height: auto; margin-inline: 0; padding: 24px 6px 0; }
-.nur-bilder .kopf .ort,
-.nur-bilder #hinweis { display: none; }
 .fotowand { columns: 4 240px; column-gap: 6px; }
 .bildwand-art { display: flex; justify-content: flex-end; gap: 14px; padding: 0 calc(var(--rand) - 6px) 12px; }
 .bildwand-art button { font: inherit; background: none; border: 0; padding: 0; cursor: pointer; color: var(--grau); border-bottom: 1px solid transparent; }

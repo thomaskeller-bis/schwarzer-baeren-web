@@ -329,7 +329,8 @@ function zeigeBilderSchalter() {
   const k = $("#bilder-schalter");
   if (!nurBilderErlaubt()) return;
   k.hidden = false;
-  k.addEventListener("click", () => {
+  k.addEventListener("click", (e) => {
+    if (e.detail > 0) k.blur();   /* mit der Maus: kein Rahmen stehen lassen */
     const neu = !nurBilder();
     try { sessionStorage.setItem("nurbilder", neu ? "1" : "0"); } catch (e) {}
     const q = new URLSearchParams(location.search);
