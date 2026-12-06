@@ -249,7 +249,7 @@ function zeigeHautSchalter() {
    «Wild» = alle gemischt, «Aufgeräumt» = nach Fotograf:in mit kleinem Übertitel «Fotos von: …».
    Wer fotografiert hat: Feld foto_von am Bild oder am Projekt; Dateien cl-… = Claudia Link; sonst «Sonstige».
    Zum Testen: ?bilder */
-const FOTO_REIHENFOLGE = ["Claudia Link", "Gregor Brändli", "Zum Schwarzen Bären, Rollei 35AF", "Zum Schwarzen Bären", "Emilie (Jazzcampus)", "Elena Palumbo"];
+const FOTO_REIHENFOLGE = ["Claudia Link", "Gregor Brändli", "Zum Schwarzen Bären, Rollei 35AF", "Zum Schwarzen Bären und Stiftung Edith Maryon", "Emilie (Jazzcampus)", "Elena Palumbo"];
 function nurBilderErlaubt() { return !!(VORSCHAU || ANSICHT); }
 function nurBilder() {
   if (!nurBilderErlaubt()) return false;
