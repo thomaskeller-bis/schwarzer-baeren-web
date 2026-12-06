@@ -658,7 +658,7 @@ body.vorschau::before {
 
 /* =========================================================
    HÄUTE – PROTOTYP (nur ?vorschau / ?ansicht)
-   Gleicher Inhalt, andere Gestaltung. Klasse auf <html>: haut-bilder, haut-kleister.
+   Gleicher Inhalt, andere Gestaltung. Klasse auf <html>: haut-kleister.
    ========================================================= */
 
 /* Umschalter unten links */
@@ -678,23 +678,30 @@ body.vorschau::before {
 .haut-schalter button:hover { border-color: var(--linie); }
 body:has(.detail:not([hidden])) .haut-schalter { display: none; }
 
-/* ---------- Haut «Bilder»: alle Fotos als Wand, Information leise ---------- */
-.haut-bilder .buehne { height: auto; margin-inline: 0; padding: 24px 6px 0; }
-.haut-bilder .kopf .ort,
-.haut-bilder #hinweis { display: none; }
-.fotowand.ordnung { columns: 4 240px; column-gap: 6px; }
+/* ---------- Nur Bilder (Kamera-Symbol): alle Fotos als Wand, Information leise ---------- */
+.bilder-knopf { background: none; border: 0; padding: 0; cursor: pointer; color: inherit; line-height: 0; align-self: center; }
+.bilder-knopf svg { fill: none; stroke: currentColor; stroke-width: 1; stroke-linejoin: round; display: block; }
+.bilder-knopf[aria-pressed="true"] svg path { fill: currentColor; }
+.bilder-knopf[aria-pressed="true"] svg circle { stroke: var(--papier); }
+.bilder-knopf:focus-visible { outline: 1px solid var(--tinte); outline-offset: 4px; }
+@media (max-width: 720px) {
+  .sprache[hidden] + .bilder-knopf { margin-left: auto; }
+  .bilder-knopf:not([hidden]) + .schalter { margin-left: 0; padding-left: 0; }
+}
+.nur-bilder .buehne { height: auto; margin-inline: 0; padding: 24px 6px 0; }
+.nur-bilder .kopf .ort,
+.nur-bilder #hinweis { display: none; }
+.fotowand { columns: 4 240px; column-gap: 6px; }
 .bildwand-art { display: flex; justify-content: flex-end; gap: 14px; padding: 0 calc(var(--rand) - 6px) 12px; }
 .bildwand-art button { font: inherit; background: none; border: 0; padding: 0; cursor: pointer; color: var(--grau); border-bottom: 1px solid transparent; }
 .bildwand-art button[aria-current] { color: var(--tinte); border-color: var(--tinte); }
-/* wild: verstreut, verschiedene Grössen, leicht versetzt */
-.fotowand.wild { display: flex; flex-wrap: wrap; justify-content: space-around; align-items: flex-start; gap: 18px 10px; padding: 0 var(--rand) 40px; }
-.fotowand.wild .fotowand-bild { width: calc(var(--w) * 1vw); margin: var(--y) 0 0; transform: translateX(var(--x)); }
-.fotowand.wild .fotowand-bild:hover { z-index: 2; }
+.fotogruppe + .fotogruppe { margin-top: 36px; }
+.fotowand-titel { font-weight: 400; color: var(--grau); margin: 0; padding: 0 calc(var(--rand) - 6px) 10px; }
 .fotowand-bild {
   display: block; position: relative; margin: 0 0 6px; break-inside: avoid;
   text-decoration: none; overflow: hidden;
 }
-.fotowand-bild img { width: 100%; transition: opacity 0.4s ease; }
+.fotowand-bild img { width: 100%; }
 .fotowand-text {
   position: absolute; left: 0; right: 0; bottom: 0;
   padding: 24px 10px 8px; color: #fff;
@@ -703,15 +710,10 @@ body:has(.detail:not([hidden])) .haut-schalter { display: none; }
 }
 .fotowand-bild:hover .fotowand-text,
 .fotowand-bild:focus-visible .fotowand-text { opacity: 1; }
-.haut-bilder .detail-inhalt { grid-template-columns: minmax(0, 22rem) minmax(0, 1fr); }
-.haut-bilder .detail-text { font-size: 14px; color: var(--grau); }
-.haut-bilder .detail-text h1 { color: var(--tinte); }
 @media (max-width: 720px) {
-  .fotowand.ordnung { columns: 2; column-gap: 4px; }
-  .fotowand.wild .fotowand-bild { width: calc(var(--w) * 3.2vw); margin-top: calc(var(--y) / 3); transform: none; }
+  .fotowand { columns: 2; column-gap: 4px; }
   .fotowand-bild { margin-bottom: 4px; }
   .fotowand-text { opacity: 1; font-size: 11px; padding: 18px 6px 5px; }
-  .haut-bilder .detail-inhalt { grid-template-columns: 1fr; }
 }
 
 /* ---------- Haut «Kleister»: angeschlagen wie an der Hütte, schräg, überlappend ---------- */
@@ -759,3 +761,4 @@ body:has(.detail:not([hidden])) .haut-schalter { display: none; }
 .haut-kleister .projekt.punkt a { background: none; padding: 0; clip-path: none; }
 @media (max-width: 720px), (max-height: 560px) { .haut-kleister .projekt.punkt { width: 120px; } }
 .haut-kleister .detail-text h1 + * { margin-top: 10px; }
+@media (max-width: 720px) { .kopf-links:has(.bilder-knopf:not([hidden])) { gap: 18px; } }
