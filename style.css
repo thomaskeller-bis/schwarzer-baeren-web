@@ -658,7 +658,7 @@ body.vorschau::before {
 
 /* =========================================================
    HÄUTE – PROTOTYP (nur ?vorschau / ?ansicht)
-   Gleicher Inhalt, andere Gestaltung. Klasse auf <html>: haut-foto, haut-kleister.
+   Gleicher Inhalt, andere Gestaltung. Klasse auf <html>: haut-bilder, haut-kleister.
    ========================================================= */
 
 /* Umschalter unten links */
@@ -678,11 +678,18 @@ body.vorschau::before {
 .haut-schalter button:hover { border-color: var(--linie); }
 body:has(.detail:not([hidden])) .haut-schalter { display: none; }
 
-/* ---------- Haut «Foto · Claudia Link»: Bilder zuerst, Information leise ---------- */
-.haut-foto .buehne { height: auto; margin-inline: 0; padding: 24px 6px 0; }
-.haut-foto .kopf .ort,
-.haut-foto #hinweis { display: none; }
-.fotowand { columns: 4 240px; column-gap: 6px; }
+/* ---------- Haut «Bilder»: alle Fotos als Wand, Information leise ---------- */
+.haut-bilder .buehne { height: auto; margin-inline: 0; padding: 24px 6px 0; }
+.haut-bilder .kopf .ort,
+.haut-bilder #hinweis { display: none; }
+.fotowand.ordnung { columns: 4 240px; column-gap: 6px; }
+.bildwand-art { display: flex; justify-content: flex-end; gap: 14px; padding: 0 calc(var(--rand) - 6px) 12px; }
+.bildwand-art button { font: inherit; background: none; border: 0; padding: 0; cursor: pointer; color: var(--grau); border-bottom: 1px solid transparent; }
+.bildwand-art button[aria-current] { color: var(--tinte); border-color: var(--tinte); }
+/* wild: verstreut, verschiedene Grössen, leicht versetzt */
+.fotowand.wild { display: flex; flex-wrap: wrap; justify-content: space-around; align-items: flex-start; gap: 18px 10px; padding: 0 var(--rand) 40px; }
+.fotowand.wild .fotowand-bild { width: calc(var(--w) * 1vw); margin: var(--y) 0 0; transform: translateX(var(--x)); }
+.fotowand.wild .fotowand-bild:hover { z-index: 2; }
 .fotowand-bild {
   display: block; position: relative; margin: 0 0 6px; break-inside: avoid;
   text-decoration: none; overflow: hidden;
@@ -696,15 +703,15 @@ body:has(.detail:not([hidden])) .haut-schalter { display: none; }
 }
 .fotowand-bild:hover .fotowand-text,
 .fotowand-bild:focus-visible .fotowand-text { opacity: 1; }
-.fotowand-quelle { color: var(--grau); padding: 10px var(--rand) 0; margin: 0; }
-.haut-foto .detail-inhalt { grid-template-columns: minmax(0, 22rem) minmax(0, 1fr); }
-.haut-foto .detail-text { font-size: 14px; color: var(--grau); }
-.haut-foto .detail-text h1 { color: var(--tinte); }
+.haut-bilder .detail-inhalt { grid-template-columns: minmax(0, 22rem) minmax(0, 1fr); }
+.haut-bilder .detail-text { font-size: 14px; color: var(--grau); }
+.haut-bilder .detail-text h1 { color: var(--tinte); }
 @media (max-width: 720px) {
-  .fotowand { columns: 2; column-gap: 4px; }
+  .fotowand.ordnung { columns: 2; column-gap: 4px; }
+  .fotowand.wild .fotowand-bild { width: calc(var(--w) * 3.2vw); margin-top: calc(var(--y) / 3); transform: none; }
   .fotowand-bild { margin-bottom: 4px; }
   .fotowand-text { opacity: 1; font-size: 11px; padding: 18px 6px 5px; }
-  .haut-foto .detail-inhalt { grid-template-columns: 1fr; }
+  .haut-bilder .detail-inhalt { grid-template-columns: 1fr; }
 }
 
 /* ---------- Haut «Kleister»: angeschlagen wie an der Hütte, schräg, überlappend ---------- */

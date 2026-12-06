@@ -204,15 +204,16 @@ function cover(p) {
 
 /* ---------- Häute (PROTOTYP, nur in ?vorschau / ?ansicht) ----------
    Gleicher Inhalt, wechselnde Gestaltung. Gewählt über den Umschalter unten links
-   oder zum Testen mit ?haut=foto / ?haut=kleister. Öffentlich immer «standard». */
+   oder zum Testen mit ?haut=bilder / ?haut=kleister. Öffentlich immer «standard». */
 const HAEUTE = {
   standard: ["Standard", "Standard"],
-  foto: ["Foto · Claudia Link", "Photo · Claudia Link"],
+  bilder: ["Bilder", "Pictures"],
   kleister: ["Kleister", "Paste-up"]
 };
 function gewaehlteHaut() {
   if (!(VORSCHAU || ANSICHT)) return "standard";
-  const q = new URLSearchParams(location.search).get("haut");
+  let q = new URLSearchParams(location.search).get("haut");
+  if (q === "foto") q = "bilder";   /* alter Name */
   if (q && HAEUTE[q]) return q;
   try { const s = sessionStorage.getItem("haut"); if (s && HAEUTE[s]) return s; } catch (e) {}
   return "standard";
@@ -245,17 +246,33 @@ function zeigeHautSchalter() {
   document.body.appendChild(leiste);
 }
 
-/* Haut «Foto»: Startseite als Bildwand, nur Fotos von Claudia Link (eine Bildsprache), Text tritt zurück */
+/* Haut «Bilder»: Startseite als Bildwand mit allen Fotos aller Projekte (auch Archiv).
+   Zwei Anordnungen: «aufgeräumt» (Spalten) oder «wild» (verstreut, verschiedene Grössen).
+   Klick auf ein Bild öffnet das Projekt. */
+function bildwandArt() {
+  try { return sessionStorage.getItem("bildwand") === "wild" ? "wild" : "ordnung"; } catch (e) { return "ordnung"; }
+}
 function bauFotoWand() {
   const fotos = [];
-  sichtbare.forEach((p) => (p.bilder || []).forEach((b) => {
-    if (b.bild && /\/cl-\d+/.test(b.bild) && (!b.entwurf || VORSCHAU)) fotos.push({ p, b });
-  }));
+  [...sichtbare, ...archiv].forEach((p) => {
+    const eigene = (p.bilder || []).filter((b) => b.bild && (!b.entwurf || VORSCHAU));
+    if (eigene.length) eigene.forEach((b) => fotos.push({ p, b }));
+    else if (p.cover) fotos.push({ p, b: { bild: p.cover } });
+  });
   for (let i = fotos.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [fotos[i], fotos[j]] = [fotos[j], fotos[i]]; }
-  $("#buehne").innerHTML = `<div class="fotowand">${fotos.map(({ p, b }) =>
-    `<a class="fotowand-bild" href="#${esc(p.id)}"><img src="${esc(pfad(b.bild))}" alt="${esc(b.text || p.titel)}" loading="lazy">
-      <span class="fotowand-text mono">${esc(p.titel)}${b.text ? " · " + esc(b.text) : ""}</span></a>`).join("")}</div>
-    <p class="fotowand-quelle mono">${EN ? "Photos" : "Fotos"}: Claudia Link</p>`;
+  const art = bildwandArt();
+  const zufall = (a, b) => (a + Math.random() * (b - a)).toFixed(1);
+  const knopf = (k, de, en) => `<button type="button" data-art="${k}"${art === k ? ' aria-current="true"' : ""}>${EN ? en : de}</button>`;
+  $("#buehne").innerHTML = `<div class="bildwand-art mono">${knopf("ordnung", "Aufgeräumt", "Tidy")}${knopf("wild", "Wild", "Wild")}</div>
+    <div class="fotowand ${art}">${fotos.map(({ p, b }) =>
+    `<a class="fotowand-bild" href="#${esc(p.id)}" style="--w:${zufall(8, 22)};--y:${zufall(0, 120)}px;--x:${zufall(-30, 30)}px">
+      <img src="${esc(pfad(b.bild))}" alt="${esc(b.text || p.titel)}" loading="lazy">
+      <span class="fotowand-text mono">${esc(p.titel)}${b.text ? " · " + esc(b.text) : ""}</span></a>`).join("")}</div>`;
+  $("#buehne .bildwand-art").addEventListener("click", (e) => {
+    const k = e.target.closest("button"); if (!k || k.dataset.art === art) return;
+    try { sessionStorage.setItem("bildwand", k.dataset.art); } catch (err) {}
+    bauFotoWand();
+  });
 }
 
 /* ---------- Startseite ---------- */
@@ -954,7 +971,7 @@ async function start() {
 
   zeigeSprachSchalter(englischErlaubt);
 
-  if (HAUT === "foto") bauFotoWand(); else bauBuehne();
+  if (HAUT === "bilder") bauFotoWand(); else bauBuehne();
   zeigeHautSchalter();
   starteVideos($("#buehne"));
   verteileWennBereit();
