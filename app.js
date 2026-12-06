@@ -8,7 +8,7 @@
 /* ZUFALL = true: Bei jedem Aufruf liegen die Projekte an einem neuen Ort.
    ZUFALL = false: Es gelten die festen POSITIONEN unten. */
 const ZUFALL = true;
-const ABSTAND = 48; // Mindestabstand zwischen zwei Projekten in Pixel
+let ABSTAND = 48; // Mindestabstand zwischen zwei Projekten in Pixel (Haut «Kleister»: negativ = Überlappen)
 
 /* Feste Positionen (werden gebraucht, wenn ZUFALL = false ist
    oder wenn der Zufall keinen freien Platz findet).
@@ -201,6 +201,63 @@ function cover(p) {
   return `<img class="bild" src="${esc(pfad(p.cover))}" alt="${esc(p.titel)}">`;
 }
 
+
+/* ---------- Häute (PROTOTYP, nur in ?vorschau / ?ansicht) ----------
+   Gleicher Inhalt, wechselnde Gestaltung. Gewählt über den Umschalter unten links
+   oder zum Testen mit ?haut=foto / ?haut=kleister. Öffentlich immer «standard». */
+const HAEUTE = {
+  standard: ["Standard", "Standard"],
+  foto: ["Foto · Claudia Link", "Photo · Claudia Link"],
+  kleister: ["Kleister", "Paste-up"]
+};
+function gewaehlteHaut() {
+  if (!(VORSCHAU || ANSICHT)) return "standard";
+  const q = new URLSearchParams(location.search).get("haut");
+  if (q && HAEUTE[q]) return q;
+  try { const s = sessionStorage.getItem("haut"); if (s && HAEUTE[s]) return s; } catch (e) {}
+  return "standard";
+}
+let HAUT = "standard";
+function wechsleHaut(neu) {
+  try { sessionStorage.setItem("haut", neu); } catch (e) {}
+  const q = new URLSearchParams(location.search);
+  q.set("haut", neu);
+  const rest = q.toString().replace(/=(&|$)/g, "$1");
+  location.href = location.pathname + "?" + rest;   /* Startseite neu aufbauen */
+}
+function zeigeHautSchalter() {
+  if (!(VORSCHAU || ANSICHT)) return;
+  const leiste = document.createElement("nav");
+  leiste.className = "haut-schalter mono";
+  leiste.setAttribute("aria-label", "Gestaltung wählen (Prototyp)");
+  const knoepfe = Object.keys(HAEUTE).map((k) =>
+    `<button type="button" data-haut="${k}"${k === HAUT ? ' aria-current="true"' : ""}>${esc(HAEUTE[k][EN ? 1 : 0])}</button>`).join("");
+  leiste.innerHTML = `<span>${EN ? "Look" : "Haut"}</span>${knoepfe}<button type="button" data-haut="zufall">${EN ? "Surprise me" : "Überrasch mich"}</button>`;
+  leiste.addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    let neu = b.dataset.haut;
+    if (neu === "zufall") {
+      const andere = Object.keys(HAEUTE).filter((k) => k !== HAUT);
+      neu = andere[Math.floor(Math.random() * andere.length)];
+    }
+    if (neu !== HAUT) wechsleHaut(neu);
+  });
+  document.body.appendChild(leiste);
+}
+
+/* Haut «Foto»: Startseite als Bildwand, nur Fotos von Claudia Link (eine Bildsprache), Text tritt zurück */
+function bauFotoWand() {
+  const fotos = [];
+  sichtbare.forEach((p) => (p.bilder || []).forEach((b) => {
+    if (b.bild && /\/cl-\d+/.test(b.bild) && (!b.entwurf || VORSCHAU)) fotos.push({ p, b });
+  }));
+  for (let i = fotos.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [fotos[i], fotos[j]] = [fotos[j], fotos[i]]; }
+  $("#buehne").innerHTML = `<div class="fotowand">${fotos.map(({ p, b }) =>
+    `<a class="fotowand-bild" href="#${esc(p.id)}"><img src="${esc(pfad(b.bild))}" alt="${esc(b.text || p.titel)}" loading="lazy">
+      <span class="fotowand-text mono">${esc(p.titel)}${b.text ? " · " + esc(b.text) : ""}</span></a>`).join("")}</div>
+    <p class="fotowand-quelle mono">${EN ? "Photos" : "Fotos"}: Claudia Link</p>`;
+}
+
 /* ---------- Startseite ---------- */
 
 /* Newsletter als Kachel zwischen den Projekten: öffentlich nur, wenn im Admin
@@ -231,7 +288,7 @@ function bauBuehne() {
     const strecke = (v) => parseFloat(weiter(v)) * f + (v.endsWith("deg") ? "deg" : "px");
     const zeit = (v) => (parseFloat(schneller(v)) / f).toFixed(1) + "s";
     return `<div class="projekt ${i % 2 ? "rechts" : "links"} ${k.klasse || ""}"
-      style="left:${pos.x}%;top:${pos.y}%;--breite:${w.breite};--kachel:${Number(k.kachel) > 0 ? Number(k.kachel) : 1};--dx:${strecke(w.dx)};--dy:${strecke(w.dy)};--dr:${weiter(w.dr)};--dauer:${zeit(w.dauer)};--start:-${i * 3}s">
+      style="left:${pos.x}%;top:${pos.y}%;--breite:${w.breite};--kachel:${Number(k.kachel) > 0 ? Number(k.kachel) : 1};--dx:${strecke(w.dx)};--dy:${strecke(w.dy)};--dr:${weiter(w.dr)};--dauer:${zeit(w.dauer)};--start:-${i * 3}s;--kr:${(Math.random() * 7 - 3.5).toFixed(1)}deg">
       <a href="#${esc(k.id)}">
         ${k.bild}
         ${k.unter ? `<span class="sticker-text">${esc(k.unter)}</span>` : ""}
@@ -877,6 +934,9 @@ async function start() {
   if (KONTAKT.bald && !VORSCHAU && !ANSICHT) return zeigeBald();
   if (ANSICHT && KONTAKT.bald) document.head.insertAdjacentHTML("beforeend", '<meta name="robots" content="noindex">');
   sichtbare = PROJEKTE.filter((p) => status(p) === "aktuell" || (VORSCHAU && entwurf(p))).slice(0, POSITIONEN.length);
+  HAUT = gewaehlteHaut();
+  document.documentElement.classList.add("haut-" + HAUT);
+  if (HAUT === "kleister") ABSTAND = -16;
   if (VORSCHAU) {
     document.body.classList.add("vorschau");
     document.querySelector('meta[name="robots"]') || document.head.insertAdjacentHTML("beforeend", '<meta name="robots" content="noindex">');
@@ -894,7 +954,8 @@ async function start() {
 
   zeigeSprachSchalter(englischErlaubt);
 
-  bauBuehne();
+  if (HAUT === "foto") bauFotoWand(); else bauBuehne();
+  zeigeHautSchalter();
   starteVideos($("#buehne"));
   verteileWennBereit();
   document.querySelectorAll("[data-name]").forEach((el) => (el.textContent = KONTAKT.name));

@@ -655,3 +655,100 @@ body.vorschau::before {
 }
 .bilder-filter, .filter-zeile, .kapitel-kopf { min-width: 0; max-width: 100%; box-sizing: border-box; }
 .detail-bilder { min-width: 0; }
+
+/* =========================================================
+   HÄUTE – PROTOTYP (nur ?vorschau / ?ansicht)
+   Gleicher Inhalt, andere Gestaltung. Klasse auf <html>: haut-foto, haut-kleister.
+   ========================================================= */
+
+/* Umschalter unten links */
+.haut-schalter {
+  position: fixed; left: 12px; bottom: 12px; z-index: 20;
+  display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline;
+  max-width: calc(100vw - 24px);
+  padding: 8px 12px;
+  background: var(--papier); color: var(--grau);
+  border: 1px solid var(--linie);
+}
+.haut-schalter button {
+  font: inherit; background: none; border: 0; padding: 0; cursor: pointer; color: var(--tinte);
+  border-bottom: 1px solid transparent;
+}
+.haut-schalter button[aria-current] { border-color: var(--tinte); }
+.haut-schalter button:hover { border-color: var(--linie); }
+body:has(.detail:not([hidden])) .haut-schalter { display: none; }
+
+/* ---------- Haut «Foto · Claudia Link»: Bilder zuerst, Information leise ---------- */
+.haut-foto .buehne { height: auto; margin-inline: 0; padding: 24px 6px 0; }
+.haut-foto .kopf .ort,
+.haut-foto #hinweis { display: none; }
+.fotowand { columns: 4 240px; column-gap: 6px; }
+.fotowand-bild {
+  display: block; position: relative; margin: 0 0 6px; break-inside: avoid;
+  text-decoration: none; overflow: hidden;
+}
+.fotowand-bild img { width: 100%; transition: opacity 0.4s ease; }
+.fotowand-text {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  padding: 24px 10px 8px; color: #fff;
+  background: linear-gradient(transparent, rgba(0,0,0,0.55));
+  opacity: 0; transition: opacity 0.3s ease;
+}
+.fotowand-bild:hover .fotowand-text,
+.fotowand-bild:focus-visible .fotowand-text { opacity: 1; }
+.fotowand-quelle { color: var(--grau); padding: 10px var(--rand) 0; margin: 0; }
+.haut-foto .detail-inhalt { grid-template-columns: minmax(0, 22rem) minmax(0, 1fr); }
+.haut-foto .detail-text { font-size: 14px; color: var(--grau); }
+.haut-foto .detail-text h1 { color: var(--tinte); }
+@media (max-width: 720px) {
+  .fotowand { columns: 2; column-gap: 4px; }
+  .fotowand-bild { margin-bottom: 4px; }
+  .fotowand-text { opacity: 1; font-size: 11px; padding: 18px 6px 5px; }
+  .haut-foto .detail-inhalt { grid-template-columns: 1fr; }
+}
+
+/* ---------- Haut «Kleister»: angeschlagen wie an der Hütte, schräg, überlappend ---------- */
+:root.haut-kleister {
+  --papier: #e8e3d6;      /* Packpapier */
+  --tinte: #111111;
+  --grau: #5f5b52;
+  --linie: #111111;
+  --leer: #f6f3ec;
+}
+:root.haut-kleister.nacht { --papier: #1c1b19; --tinte: #f3f0e8; --grau: #a39e93; --linie: #f3f0e8; --leer: #2a2926; }
+.haut-kleister .wortmarke {
+  display: inline-block; background: var(--tinte); color: var(--papier);
+  padding: 2px 10px 4px; font-size: 24px; transform: rotate(-1.5deg);
+}
+.haut-kleister .kopf .ort { color: var(--tinte); background: #fff; padding: 1px 6px; transform: rotate(1deg); }
+:root.haut-kleister.nacht .kopf .ort { background: var(--leer); }
+.haut-kleister .projekt {
+  transform: translate(-50%, -50%) rotate(var(--kr, 0deg));
+  width: calc(var(--breite, 17vw) * var(--kachel, 1) * 1.2);
+  max-width: calc(320px * var(--kachel, 1));
+}
+.haut-kleister .projekt:hover { z-index: 5; }
+.haut-kleister .projekt a {
+  background: #fbfaf6; padding: 8px 8px 12px; gap: 10px;
+  clip-path: polygon(0.6% 1.2%, 99% 0, 100% 98.6%, 1.2% 100%);   /* nicht ganz gerade gerissen */
+}
+:root.haut-kleister.nacht .projekt a { background: #2a2926; }
+.haut-kleister .projekt .bild { filter: contrast(1.08) saturate(0.85); }
+.haut-kleister .projekt a:hover .bild { transform: none; }
+.haut-kleister .projekt .titel { font-size: 18px; align-items: baseline; }
+.haut-kleister .projekt .titel > span:first-child {
+  background: var(--tinte); color: var(--papier); padding: 0 6px 2px; line-height: 1.3;
+}
+.haut-kleister .projekt .titel .mono { color: var(--tinte); }
+.haut-kleister .detail-bilder figure img,
+.haut-kleister .detail-bilder figure video { border: 8px solid #fbfaf6; transform: rotate(var(--kr, -0.6deg)); }
+.haut-kleister .detail-bilder figure:nth-child(even) img { transform: rotate(0.8deg); }
+.haut-kleister .detail-text h1 { display: inline; background: var(--tinte); color: var(--papier); padding: 0 6px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+@media (max-width: 720px), (max-height: 560px) {
+  .haut-kleister .projekt { transform: rotate(var(--kr, 0deg)); width: 78%; max-width: none; }
+  .haut-kleister .buehne { gap: 8px; }
+  .haut-kleister .wortmarke { font-size: 20px; }
+}
+.haut-kleister .projekt.punkt a { background: none; padding: 0; clip-path: none; }
+@media (max-width: 720px), (max-height: 560px) { .haut-kleister .projekt.punkt { width: 120px; } }
+.haut-kleister .detail-text h1 + * { margin-top: 10px; }
