@@ -249,7 +249,7 @@ function zeigeHautSchalter() {
    «Wild» = alle gemischt, «Aufgeräumt» = nach Fotograf:in mit kleinem Übertitel «Fotos von: …».
    Wer fotografiert hat: Feld foto_von am Bild oder am Projekt; Dateien cl-… = Claudia Link; sonst «Sonstige».
    Zum Testen: ?bilder */
-const FOTO_REIHENFOLGE = ["Claudia Link", "Gregor", "Filmkamera"];
+const FOTO_REIHENFOLGE = ["Claudia Link", "Gregor Brändli", "Zum Schwarzen Bären, Rollei 35AF", "Zum Schwarzen Bären", "Emilie (Jazzcampus)", "Elena Palumbo"];
 function nurBilderErlaubt() { return !!(VORSCHAU || ANSICHT); }
 function nurBilder() {
   if (!nurBilderErlaubt()) return false;
@@ -259,18 +259,28 @@ function nurBilder() {
 function bildwandArt() {
   try { return sessionStorage.getItem("bildwand") === "ordnung" ? "ordnung" : "wild"; } catch (e) { return "wild"; }
 }
-function fotoVon(b, p) {
-  return (b.foto_von || p.foto_von || (/\/cl-\d+/.test(b.bild || "") ? "Claudia Link" : "Sonstige")).trim();
+/* dasselbe Foto kann in mehreren Projekten stehen (z.B. Gastronomie zeigt Tapas-Fotos):
+   dann gilt die Angabe aus dem Projekt, wo sie eingetragen ist */
+function fotoVonListe() {
+  const m = {};
+  PROJEKTE.forEach((p) => (p.bilder || []).forEach((b) => {
+    const v = b.foto_von || p.foto_von;
+    if (b.bild && v && !m[pfad(b.bild)]) m[pfad(b.bild)] = v;
+  }));
+  return m;
+}
+function fotoVon(b, p, liste) {
+  return String(b.foto_von || p.foto_von || liste[pfad(b.bild)] || (/\/cl-\d+/.test(b.bild || "") ? "Claudia Link" : "Sonstige")).trim();
 }
 function bauFotoWand() {
-  const fotos = [], schon = new Set();
+  const fotos = [], schon = new Set(), liste = fotoVonListe();
   [...sichtbare, ...archiv].forEach((p) => {
     const eigene = (p.bilder || []).filter((b) => b.bild && (!b.entwurf || VORSCHAU));
     (eigene.length ? eigene : p.cover ? [{ bild: p.cover }] : []).forEach((b) => {
       const key = pfad(b.bild);
       if (schon.has(key)) return;             /* gleiches Foto in zwei Projekten nur einmal */
       schon.add(key);
-      fotos.push({ p, b, von: fotoVon(b, p) });
+      fotos.push({ p, b, von: fotoVon(b, p, liste) });
     });
   });
   const art = bildwandArt();
@@ -287,7 +297,7 @@ function bauFotoWand() {
       return r(x) - r(y) || x.localeCompare(y, "de");
     });
     inhalt = namen.map((n) => `<section class="fotogruppe">
-        <h2 class="fotowand-titel mono">${EN ? "Photos by" : "Fotos von"}: ${esc(EN && n === "Sonstige" ? "Others" : EN && n === "Filmkamera" ? "Film camera" : n)}</h2>
+        <h2 class="fotowand-titel mono">${EN ? "Photos by" : "Fotos von"}: ${esc(EN && n === "Sonstige" ? "Others" : n)}</h2>
         <div class="fotowand">${fotos.filter((f) => f.von === n).map(bildHtml).join("")}</div>
       </section>`).join("");
   }
