@@ -686,7 +686,7 @@ body:has(.detail:not([hidden])) .haut-schalter { display: none; }
 .bilder-knopf:focus { outline: none; }
 .bilder-knopf:focus-visible { outline: 1px solid var(--tinte); outline-offset: 4px; }
 @media (max-width: 720px) {
-  .sprache[hidden] + .bilder-knopf { margin-left: auto; }
+  .sprache[hidden] ~ .bilder-knopf { margin-left: auto; }
   .bilder-knopf:not([hidden]) + .schalter { margin-left: 0; padding-left: 0; }
 }
 .nur-bilder .buehne { height: auto; margin-inline: 0; padding: 24px 6px 0; }
@@ -764,3 +764,15 @@ body:has(.detail:not([hidden])) .haut-schalter { display: none; }
 /* Nur Bilder: Startseite darf auch auf dem Computer scrollen (sonst auf einen Bildschirm begrenzt) */
 .nur-bilder body:not(.vorschau) { height: auto; min-height: 100vh; overflow: visible; display: block; }
 .nur-bilder body:not(.vorschau) .buehne { margin-block: 0; }
+
+/* Memory: geheimes Symbol, erscheint nur, wenn Nacht UND Kamera (Nur Bilder) an sind → /memory/ */
+.memory-knopf { display: none; color: inherit; line-height: 0; align-self: center; }
+.memory-knopf svg { fill: none; stroke: currentColor; stroke-width: 1; display: block; }
+.memory-knopf svg rect:last-child { fill: var(--papier); }
+.memory-knopf:hover svg rect:last-child { fill: currentColor; }
+:root.nacht.nur-bilder .memory-knopf { display: inline-block; }
+@media (max-width: 720px) {
+  :root.nacht.nur-bilder .sprache[hidden] ~ .memory-knopf { margin-left: auto; }
+  :root.nacht.nur-bilder .sprache[hidden] ~ .bilder-knopf { margin-left: 0; }
+  :root.nacht.nur-bilder .kopf-links { gap: 14px; }
+}
