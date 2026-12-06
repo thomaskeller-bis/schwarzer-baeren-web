@@ -258,6 +258,16 @@
           "stichworte": [
             "Trinken"
           ]
+        },
+        {
+          "bild": "/bilder/advaentsgass/cl-29.jpg",
+          "text": "Quittensaft von Fricktaler Hochstammbäumen",
+          "text_en": "Quince juice from tall-trunk orchards in the Fricktal",
+          "kapitel": "einrichten",
+          "stichworte": [
+            "Trinken"
+          ],
+          "entwurf": true
         }
       ],
       "listen": [
