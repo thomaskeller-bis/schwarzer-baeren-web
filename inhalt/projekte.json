@@ -905,52 +905,6 @@
       "kachel": 0.65
     },
     {
-      "status": "offline",
-      "titel": "Eröffnungsplakat",
-      "nummer": "04",
-      "cover": "/bilder/eroeffnung/01.jpg",
-      "untertitel": "Erster Entwurf, noch in Arbeit",
-      "text": "Das ist ein erster Gedanke, noch kein fertiges Plakat. Ein Starttermin steht noch nicht fest, und auch am Motiv arbeiten wir noch.\n\nDie Idee dahinter: Bei uns ist noch vieles im Wandel, und vor der Tür ist noch Baustelle. Darum starten wir bewusst reduziert. Im Vordergrund stehen die Öffnungszeiten.\n\nZum Start sind wir von Mittwoch bis Freitag jeweils am Abend da. Am Wochenende planen wir, den ganzen Tag offen zu haben, und testen so den Tagesbetrieb. Sobald die Baustelle weg ist und es in der Strasse ruhiger wird, bauen wir den Tagesbetrieb Schritt für Schritt aus, auch unter der Woche.\n\nWir zeigen das Plakat trotzdem schon jetzt. Auch das gehört zum Prozess.",
-      "bilder": [
-        {
-          "bild": "/bilder/eroeffnung/01.jpg",
-          "text": "Plakat A4, erster Entwurf"
-        }
-      ],
-      "listen": [
-        {
-          "titel": "Öffnungszeiten zum Start (Entwurf)",
-          "eintraege": [
-            {
-              "name": "Mittwoch",
-              "rolle": "17–23"
-            },
-            {
-              "name": "Donnerstag",
-              "rolle": "17–23"
-            },
-            {
-              "name": "Freitag",
-              "rolle": "17–24"
-            },
-            {
-              "name": "Samstag",
-              "rolle": "09–24"
-            },
-            {
-              "name": "Sonntag",
-              "rolle": "09–22"
-            },
-            {
-              "name": "Montag, Dienstag",
-              "rolle": "geschlossen"
-            }
-          ]
-        }
-      ],
-      "id": "eroeffnung"
-    },
-    {
       "status": "archiv",
       "titel": "Mieterapéro",
       "nummer": "06",

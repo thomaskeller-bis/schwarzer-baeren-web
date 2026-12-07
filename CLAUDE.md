@@ -71,7 +71,7 @@ Nach dem Posten den Link zum Beitrag im Feld `instagram` des Projekts eintragen.
 - Kapitel/Stichworte (siehe Projekt-Felder): Reihenfolge der Stichwort-Knöpfe über Projekt-Feld `stichworte` (Adväntsgass: Gerichte zuerst). Fotos der Adväntsgass nur von Claudia Link (einheitliche Bildsprache).
 
 ## Nummerierung der Projekte
-- `nummer` ist fest und wird nie geändert, auch nicht im Archiv. Neue Projekte bekommen die nächste freie Nummer (Stand Dez. 2026: 01 Team, 02 Adväntsgass, 03 Clubkarte, 04 Eröffnung (Entwurf), 05 Tapas (Archiv), 06 Mieterapéro (Archiv), 07 Prozess, 08 Gastronomie → nächste: 09).
+- `nummer` ist fest und wird nie geändert, auch nicht im Archiv. Neue Projekte bekommen die nächste freie Nummer (Stand Dez. 2026: 01 Team, 02 Adväntsgass, 03 Clubkarte, 04 Eröffnungsplakat (am 7.12.2026 aus der Vorschau entfernt, Eintrag in der Git-Geschichte, Bilder bleiben in `bilder/eroeffnung/`, Nummer bleibt reserviert), 05 Tapas (Archiv), 06 Mieterapéro (Archiv), 07 Prozess, 08 Gastronomie → nächste: 09).
 - Reihenfolge in `projekte.json` = Reihenfolge auf dem Handy. Auf dem Computer werden die Kacheln zufällig verteilt (werden bei Platzmangel automatisch kleiner).
 
 ## Sprache und Begriffe
