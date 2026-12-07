@@ -690,6 +690,7 @@ body:has(.detail:not([hidden])) .haut-schalter { display: none; }
 .bilder-knopf:focus-visible { outline: 1px solid var(--tinte); outline-offset: 4px; }
 @media (max-width: 720px) {
   .sprache[hidden] ~ .bilder-knopf { margin-left: auto; }
+  .sprache[hidden] ~ .bilder-knopf:not([hidden]) ~ .bilder-knopf { margin-left: 0; }
   .bilder-knopf:not([hidden]) + .schalter { margin-left: 0; padding-left: 0; }
 }
 .nur-bilder .buehne { height: auto; margin-inline: 0; padding: 24px 6px 0; }

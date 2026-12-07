@@ -352,11 +352,11 @@ function zeigeBilderSchalter() {
 }
 
 
-/* ---------- Hütte (Haus-Symbol, PROTOTYP nur ?vorschau/?ansicht) ----------
+/* ---------- Hütte (Haus-Symbol, öffentlich seit 7.12.2026) ----------
    Startseite als Plakatwand wie an der Hütte der Adväntsgass: Fotos und Textkacheln
    aus den Projekten (Titel/Untertitel, Absätze des Texts, Listen), dicht aneinander.
    Klick auf eine Kachel öffnet das Projekt. Schliesst «Nur Bilder» aus. Zum Testen: ?huette */
-function huetteErlaubt() { return !!(VORSCHAU || ANSICHT); }
+function huetteErlaubt() { return true; }   /* öffentlich seit 7.12.2026 */
 function huette() {
   if (!huetteErlaubt()) return false;
   if (new URLSearchParams(location.search).has("huette")) return true;
