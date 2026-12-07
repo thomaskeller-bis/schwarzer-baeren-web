@@ -433,7 +433,7 @@ function bauHuette() {
 }
 /* Schrift so gross wie möglich, aber der ganze Text im A4 */
 function passeHuette() {
-  const start = innerWidth <= 720 ? 11 : 14;
+  const start = innerWidth <= 720 ? 12 : 17;
   document.querySelectorAll(".plakat-text").forEach((k) => {
     let g = start;
     k.style.fontSize = g + "px";

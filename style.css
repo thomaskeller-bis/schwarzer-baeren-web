@@ -9,6 +9,9 @@
   src: url("schrift/schibsted-grotesk-latin-400-normal.woff2") format("woff2"); }
 @font-face { font-family: "Schibsted Grotesk"; font-weight: 500; font-style: normal; font-display: swap;
   src: url("schrift/schibsted-grotesk-latin-500-normal.woff2") format("woff2"); }
+/* 700 nur für die Plakate im Hütten-Modus (wird erst geladen, wenn gebraucht) */
+@font-face { font-family: "Schibsted Grotesk"; font-weight: 700; font-style: normal; font-display: swap;
+  src: url("schrift/schibsted-grotesk-latin-700-normal.woff2") format("woff2"); }
 
 :root {
   color-scheme: light;
@@ -788,16 +791,16 @@ body:has(.detail:not([hidden])) .haut-schalter { display: none; }
 .plakat-bild img { width: 100%; display: block; }
 .plakat-text {
   aspect-ratio: 210 / 297;                 /* A4 hoch */
-  background: #f1f0ec; padding: 9% 8%;
-  font-weight: 500; line-height: 1.32; letter-spacing: 0.02em;
+  background: #f6f5f1; padding: 8% 7.5%;
+  font-weight: 700; line-height: 1.14; letter-spacing: 0;
   text-transform: uppercase; text-align: justify; hyphens: auto; -webkit-hyphens: auto;
   overflow-wrap: break-word; overflow: hidden;
 }
-.plakat-text h2, .plakat-text h3 { font: inherit; text-align: center; margin: 0 0 0.9em; }
-.plakat-text h2 { font-size: 1.25em; margin-bottom: 0.4em; }
-.plakat-text .unter { text-align: center; margin-bottom: 1.4em; }
+.plakat-text h2, .plakat-text h3 { font: inherit; text-align: center; margin: 0 0 1em; }
+.plakat-text h2 { margin-bottom: 0.3em; }
+.plakat-text .unter { text-align: center; margin-bottom: 1.3em; }
 .plakat-text p { margin: 0; }
-.plakat-text p + p, .plakat-text p + h3 { margin-top: 0.9em; }
+.plakat-text p + p, .plakat-text p + h3 { margin-top: 1em; }
 .plakat:hover { outline: 1px solid var(--tinte); outline-offset: -1px; }
 :root.nacht .plakat-text { background: #1b1b1b; }
 @media (max-width: 720px) {
