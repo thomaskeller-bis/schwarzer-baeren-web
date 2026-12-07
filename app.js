@@ -410,11 +410,15 @@ function bauHuette() {
   const kacheln = [], schon = new Set();   /* gleiches Foto in zwei Projekten nur einmal */
   [...sichtbare, ...archiv].forEach((p) => {
     const link = `#${esc(p.id)}`;
-    const texte = huetteBloecke(p);
+    /* weniger beschriftete Kacheln: pro Projekt das erste Blatt (mit Titel) und höchstens ein weiteres */
+    const alle = huetteBloecke(p);
+    const texte = alle.slice(0, 1);
+    if (alle.length > 2) texte.push(alle[1 + Math.floor(Math.random() * (alle.length - 1))]);
+    else if (alle.length === 2 && Math.random() < 0.5) texte.push(alle[1]);
     let fotos = (p.bilder || []).filter((b) => b.bild && (!b.entwurf || VORSCHAU) && !schon.has(pfad(b.bild)));
     if (!fotos.length && p.cover) fotos = [{ bild: p.cover }];
     for (let i = fotos.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [fotos[i], fotos[j]] = [fotos[j], fotos[i]]; }
-    fotos = fotos.slice(0, Math.max(3, Math.min(8, texte.length * 2 + 1)));
+    fotos = fotos.slice(0, 8);
     fotos.forEach((b) => schon.add(pfad(b.bild)));
     const foto = (b) => `<a class="plakat plakat-bild" href="${link}"><img src="${esc(pfad(b.bild))}" alt="${esc(b.text || p.titel)}" loading="lazy">
       <span class="fotowand-text mono">${esc(p.titel)}${b.text ? " · " + esc(b.text) : ""}</span></a>`;
@@ -423,7 +427,7 @@ function bauHuette() {
     if (fotos.length) reihe.push(foto(fotos[f++]));      /* jedes Projekt beginnt mit einem Bild */
     texte.forEach((t) => {
       reihe.push(`<a class="plakat plakat-text" href="${link}"><span class="plakat-satz">${t}</span><span class="plakat-fuss mono">${esc(p.titel)}</span></a>`);
-      const n = Math.random() < 0.5 ? 1 : 2;
+      const n = 2 + Math.floor(Math.random() * 2);   /* zwei bis drei Fotos zwischen den Blättern */
       for (let k = 0; k < n && f < fotos.length; k++) reihe.push(foto(fotos[f++]));
     });
     while (f < fotos.length) reihe.push(foto(fotos[f++]));
