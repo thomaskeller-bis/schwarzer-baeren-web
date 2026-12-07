@@ -802,6 +802,7 @@ body:has(.detail:not([hidden])) .haut-schalter { display: none; }
 }
 .plakat-text h2, .plakat-text h3 { font: inherit; text-align: center; margin: 0 0 1em; }
 .plakat-text h2 { margin-bottom: 0.3em; }
+.plakat-text h2:not(:has(+ .unter)) { margin-bottom: 1em; }
 .plakat-text .unter { text-align: center; margin-bottom: 1.3em; }
 .plakat-text p { margin: 0; }
 .plakat-fuss {                             /* Fusszeile wie bei den Fotos */

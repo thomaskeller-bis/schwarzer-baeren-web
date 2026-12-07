@@ -427,7 +427,8 @@ function bauHuette() {
     const reihe = [];
     let f = 0;
     if (fotos.length) reihe.push(foto(fotos[f++]));      /* jedes Projekt beginnt mit einem Bild */
-    texte.forEach((t) => {
+    texte.forEach((t, i) => {
+      if (i > 0) t = `<h2>${esc(p.titel)}</h2>` + t;   /* jedes Blatt oben zentriert mit dem Projektnamen */
       reihe.push(`<a class="plakat plakat-text" href="${link}"><span class="plakat-satz">${t}</span><span class="plakat-fuss mono">${esc(p.titel)}</span></a>`);
       const n = 2 + Math.floor(Math.random() * 2);   /* zwei bis drei Fotos zwischen den Blättern */
       for (let k = 0; k < n && f < fotos.length; k++) reihe.push(foto(fotos[f++]));
