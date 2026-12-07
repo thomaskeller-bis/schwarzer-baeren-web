@@ -408,10 +408,24 @@ function huetteBloecke(p) {
 }
 /* Anteil der Fotos pro Projekt auf der Plakatwand (sonst alle), zufällig ausgewählt */
 const HUETTE_ANTEIL = { advaentsgass: 0.5 };
-function bauHuette() {
-  const kacheln = [], schon = new Set();   /* gleiches Foto in zwei Projekten nur einmal */
+/* Seitenverhältnisse (Höhe/Breite) der Fotos aus bilder/masse.json, damit die Wand vorab
+   berechnet werden kann. Fehlt ein Foto dort (z.B. neu aus dem CMS), gilt 3:2 hoch. */
+let MASSE = null;
+async function ladeMasse() {
+  if (MASSE) return MASSE;
+  try { MASSE = await fetch("/bilder/masse.json", { cache: "no-cache" }).then((r) => r.json()); } catch (e) { MASSE = {}; }
+  return MASSE;
+}
+function huetteSpalten() {
+  const w = $("#buehne").clientWidth || innerWidth;
+  return innerWidth <= 720 ? 2 : Math.max(2, Math.min(4, Math.floor((w + 4) / 254)));
+}
+let huetteN = 0;
+async function bauHuette() {
+  await ladeMasse();
+  if (!document.documentElement.classList.contains("huette")) return;
+  const projekte = [], schon = new Set(), reserve = [];
   [...sichtbare, ...archiv].forEach((p) => {
-    const link = `#${esc(p.id)}`;
     /* weniger beschriftete Kacheln: pro Projekt das erste Blatt (mit Titel) und höchstens ein weiteres */
     const alle = huetteBloecke(p);
     const texte = alle.slice(0, 1);
@@ -419,24 +433,78 @@ function bauHuette() {
     else if (alle.length === 2 && Math.random() < 0.5) texte.push(alle[1]);
     let fotos = (p.bilder || []).filter((b) => b.bild && (!b.entwurf || VORSCHAU) && !schon.has(pfad(b.bild)));
     if (!fotos.length && p.cover) fotos = [{ bild: p.cover }];
-    for (let i = fotos.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [fotos[i], fotos[j]] = [fotos[j], fotos[i]]; }
-    fotos = fotos.slice(0, Math.ceil(fotos.length * (HUETTE_ANTEIL[p.id] || 1)));
     fotos.forEach((b) => schon.add(pfad(b.bild)));
-    const foto = (b) => `<a class="plakat plakat-bild" href="${link}"><img src="${esc(pfad(b.bild))}" alt="${esc(b.text || p.titel)}" loading="lazy">
-      <span class="fotowand-text mono">${esc(p.titel)}${b.text ? " · " + esc(b.text) : ""}</span></a>`;
-    const reihe = [];
+    for (let i = fotos.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [fotos[i], fotos[j]] = [fotos[j], fotos[i]]; }
+    const n = Math.ceil(fotos.length * (HUETTE_ANTEIL[p.id] || 1));
+    fotos.slice(n).forEach((b) => reserve.push({ p, b }));   /* übrige Fotos: Füller, damit keine zwei Blätter aneinanderstossen */
+    projekte.push({ p, texte, fotos: fotos.slice(0, n) });
+  });
+  for (let i = reserve.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [reserve[i], reserve[j]] = [reserve[j], reserve[i]]; }
+
+  const fotoKachel = (p, b) => ({ text: false, h: MASSE["/" + pfad(b.bild)] || 1.5,
+    html: `<a class="plakat plakat-bild" href="#${esc(p.id)}"><img src="${esc(pfad(b.bild))}" alt="${esc(b.text || p.titel)}" loading="lazy">
+      <span class="fotowand-text mono">${esc(p.titel)}${b.text ? " · " + esc(b.text) : ""}</span></a>` });
+  const textKachel = (p, t) => ({ text: true, h: 297 / 210,
+    html: `<a class="plakat plakat-text" href="#${esc(p.id)}"><span class="plakat-satz">${t}</span><span class="plakat-fuss mono">${esc(p.titel)}</span></a>` });
+
+  /* Reihenfolge wie bisher: Projekt für Projekt, Bild – Blatt – zwei bis drei Bilder – Blatt … */
+  const folge = [];
+  projekte.forEach(({ p, texte, fotos }) => {
     let f = 0;
-    if (fotos.length) reihe.push(foto(fotos[f++]));      /* jedes Projekt beginnt mit einem Bild */
+    if (fotos.length) folge.push(fotoKachel(p, fotos[f++]));
     texte.forEach((t, i) => {
       if (i > 0) t = `<h2>${esc(p.titel)}</h2>` + t;   /* jedes Blatt oben zentriert mit dem Projektnamen */
-      reihe.push(`<a class="plakat plakat-text" href="${link}"><span class="plakat-satz">${t}</span><span class="plakat-fuss mono">${esc(p.titel)}</span></a>`);
-      const n = 2 + Math.floor(Math.random() * 2);   /* zwei bis drei Fotos zwischen den Blättern */
-      for (let k = 0; k < n && f < fotos.length; k++) reihe.push(foto(fotos[f++]));
+      folge.push(textKachel(p, t));
+      const n = 2 + Math.floor(Math.random() * 2);
+      for (let k = 0; k < n && f < fotos.length; k++) folge.push(fotoKachel(p, fotos[f++]));
     });
-    while (f < fotos.length) reihe.push(foto(fotos[f++]));
-    kacheln.push(`<section class="plakatgruppe">${reihe.join("")}</section>`);
+    while (f < fotos.length) folge.push(fotoKachel(p, fotos[f++]));
   });
-  $("#buehne").innerHTML = `<div class="plakatwand" lang="${EN ? "en" : "de-CH"}">${kacheln.join("")}</div>`;
+
+  /* Spalten selber füllen (immer in die kürzeste). Ein Blatt darf weder direkt über/unter
+     noch neben einem anderen Blatt stehen; sonst kommt zuerst ein weiteres Foto. */
+  const N = huetteSpalten(); huetteN = N;
+  const spalten = Array.from({ length: N }, () => ({ hoehe: 0, teile: [] }));
+  const luecke = innerWidth <= 720 ? 3 : 4;
+  const breite = (($("#buehne").clientWidth || innerWidth) - 2 * luecke - (N - 1) * luecke) / N;
+  const ABST = luecke / breite;   /* Abstand relativ zur Spaltenbreite */
+  const kuerzeste = () => spalten.reduce((a, s, i) => (s.hoehe < spalten[a].hoehe ? i : a), 0);
+  const setze = (i, k) => { const s = spalten[i]; s.teile.push({ ...k, oben: s.hoehe, unten: s.hoehe + k.h }); s.hoehe += k.h + ABST; };
+  const passt = (i, k) => {
+    const s = spalten[i], letzte = s.teile[s.teile.length - 1];
+    if (letzte && letzte.text) return false;
+    const oben = s.hoehe, unten = s.hoehe + k.h;
+    return [i - 1, i + 1].every((j) => !spalten[j] || !spalten[j].teile.some((t) => t.text && t.oben < unten + ABST && t.unten + ABST > oben));
+  };
+  const warte = [];
+  const fuellen = () => {
+    if (reserve.length) { const { p, b } = reserve.shift(); return fotoKachel(p, b); }
+    const i = folge.findIndex((k) => !k.text);
+    return i >= 0 ? folge.splice(i, 1)[0] : null;
+  };
+  while (folge.length || warte.length) {
+    /* wartende Blätter zuerst versuchen */
+    let gesetzt = false;
+    for (let w = 0; w < warte.length; w++) {
+      const reihe = spalten.map((s, i) => i).sort((a, b) => spalten[a].hoehe - spalten[b].hoehe);
+      const ziel = reihe.find((i) => passt(i, warte[w]));
+      if (ziel !== undefined && spalten[ziel].hoehe <= spalten[kuerzeste()].hoehe + 0.6) { setze(ziel, warte.splice(w, 1)[0]); gesetzt = true; break; }
+    }
+    if (gesetzt) continue;
+    const k = folge.shift();
+    if (!k) {                                   /* nur noch wartende Blätter: Fotos dazwischen */
+      const f = fuellen();
+      if (!f) break;                            /* keine Fotos mehr: übrige Blätter fallen weg */
+      setze(kuerzeste(), f); continue;
+    }
+    if (!k.text) { setze(kuerzeste(), k); continue; }
+    const reihe = spalten.map((s, i) => i).sort((a, b) => spalten[a].hoehe - spalten[b].hoehe);
+    const ziel = reihe.find((i) => passt(i, k));
+    if (ziel !== undefined && spalten[ziel].hoehe <= spalten[kuerzeste()].hoehe + 0.6) setze(ziel, k);
+    else warte.push(k);
+  }
+  $("#buehne").innerHTML = `<div class="plakatwand" lang="${EN ? "en" : "de-CH"}">${spalten.map((s) =>
+    `<div class="plakatspalte">${s.teile.map((t) => t.html).join("")}</div>`).join("")}</div>`;
   passeHuette();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(passeHuette);
 }
@@ -452,7 +520,8 @@ function passeHuette() {
 let huetteZeit;
 addEventListener("resize", () => {
   if (!document.documentElement.classList.contains("huette")) return;
-  clearTimeout(huetteZeit); huetteZeit = setTimeout(passeHuette, 150);
+  clearTimeout(huetteZeit);
+  huetteZeit = setTimeout(() => (huetteSpalten() !== huetteN ? bauHuette() : passeHuette()), 150);
 });
 function zeigeHuetteSchalter() {
   const k = $("#huette-schalter");

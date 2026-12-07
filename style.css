@@ -785,7 +785,8 @@ body:has(.detail:not([hidden])) .haut-schalter { display: none; }
 .huette-knopf svg path { fill: none !important; }
 .huette-knopf[aria-pressed="true"] svg .fenster { fill: currentColor !important; }
 .huette .buehne { height: auto; margin-inline: 0; padding: 24px 0 0; }
-.plakatwand { columns: 4 250px; column-gap: 4px; }
+.plakatwand { display: flex; gap: 4px; align-items: flex-start; }
+.plakatspalte { flex: 1 1 0; min-width: 0; }
 .plakatgruppe { display: contents; }
 .plakat { display: block; break-inside: avoid; margin: 0 0 4px; text-decoration: none; color: var(--tinte); }
 .plakat-bild { position: relative; overflow: hidden; }
@@ -812,14 +813,13 @@ body:has(.detail:not([hidden])) .haut-schalter { display: none; }
   opacity: 0; transition: opacity 0.3s ease;
 }
 .plakat-text:hover .plakat-fuss, .plakat-text:focus-visible .plakat-fuss { opacity: 1; }
-/* grauer Grund nur hinter der Wand (Kopf bleibt weiss), Rand gleich wie der Abstand zwischen den Kacheln */
-.plakatwand { background: #e6e5e1; padding: 4px 4px 0; }
-:root.nacht .plakatwand { background: #2b2b2b; }
+/* weisser Grund; die Blätter sind ebenfalls weiss und stossen nie aneinander (app.js bauHuette) */
+.plakatwand { padding: 0 4px; }
 :root.nacht .plakat-text { background: #1e1e1e; }
 .plakat-text p + p, .plakat-text p + h3 { margin-top: 1em; }
 .plakat:hover { outline: 1px solid var(--tinte); outline-offset: -1px; }
 @media (max-width: 720px) {
-  .plakatwand { columns: 2; column-gap: 3px; padding: 3px 3px 0; }
+  .plakatwand { gap: 3px; padding: 0 3px; }
   .plakat-fuss { opacity: 1; font-size: 11px; padding: 0 6px 5px; }
   .plakat { margin-bottom: 3px; }
   :root .kopf-links:has(.huette-knopf:not([hidden])) { gap: 12px; }
