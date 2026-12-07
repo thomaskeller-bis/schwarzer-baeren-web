@@ -788,7 +788,10 @@ body:has(.detail:not([hidden])) .haut-schalter { display: none; }
 .plakatwand { columns: 4 250px; column-gap: 4px; }
 .plakatgruppe { display: contents; }
 .plakat { display: block; break-inside: avoid; margin: 0 0 4px; text-decoration: none; color: var(--tinte); }
+.plakat-bild { position: relative; overflow: hidden; }
 .plakat-bild img { width: 100%; display: block; }
+.plakat-bild:hover .fotowand-text, .plakat-bild:focus-visible .fotowand-text { opacity: 1; }
+.plakat-bild:hover { outline: 0; }
 .plakat-text {
   aspect-ratio: 210 / 297;                 /* A4 hoch */
   background: #f6f5f1; padding: 8% 7.5%;

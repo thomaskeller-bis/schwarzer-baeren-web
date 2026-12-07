@@ -415,7 +415,8 @@ function bauHuette() {
     if (!fotos.length && p.cover) fotos = [{ bild: p.cover }];
     for (let i = fotos.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [fotos[i], fotos[j]] = [fotos[j], fotos[i]]; }
     fotos = fotos.slice(0, Math.max(3, Math.min(8, texte.length * 2 + 1)));
-    const foto = (b) => `<a class="plakat plakat-bild" href="${link}"><img src="${esc(pfad(b.bild))}" alt="${esc(b.text || p.titel)}" loading="lazy"></a>`;
+    const foto = (b) => `<a class="plakat plakat-bild" href="${link}"><img src="${esc(pfad(b.bild))}" alt="${esc(b.text || p.titel)}" loading="lazy">
+      <span class="fotowand-text mono">${esc(p.titel)}${b.text ? " · " + esc(b.text) : ""}</span></a>`;
     const reihe = [];
     let f = 0;
     if (fotos.length) reihe.push(foto(fotos[f++]));      /* jedes Projekt beginnt mit einem Bild */
