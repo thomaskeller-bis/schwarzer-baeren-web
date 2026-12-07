@@ -406,6 +406,8 @@ function huetteBloecke(p) {
   bloecke.push(akt);
   return bloecke.filter((b) => b.laenge >= HUETTE_MIN).map((b) => b.html);
 }
+/* Anteil der Fotos pro Projekt auf der Plakatwand (sonst alle), zufällig ausgewählt */
+const HUETTE_ANTEIL = { advaentsgass: 0.5 };
 function bauHuette() {
   const kacheln = [], schon = new Set();   /* gleiches Foto in zwei Projekten nur einmal */
   [...sichtbare, ...archiv].forEach((p) => {
@@ -418,7 +420,7 @@ function bauHuette() {
     let fotos = (p.bilder || []).filter((b) => b.bild && (!b.entwurf || VORSCHAU) && !schon.has(pfad(b.bild)));
     if (!fotos.length && p.cover) fotos = [{ bild: p.cover }];
     for (let i = fotos.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [fotos[i], fotos[j]] = [fotos[j], fotos[i]]; }
-    fotos = fotos.slice(0, 8);
+    fotos = fotos.slice(0, Math.ceil(fotos.length * (HUETTE_ANTEIL[p.id] || 1)));
     fotos.forEach((b) => schon.add(pfad(b.bild)));
     const foto = (b) => `<a class="plakat plakat-bild" href="${link}"><img src="${esc(pfad(b.bild))}" alt="${esc(b.text || p.titel)}" loading="lazy">
       <span class="fotowand-text mono">${esc(p.titel)}${b.text ? " · " + esc(b.text) : ""}</span></a>`;
