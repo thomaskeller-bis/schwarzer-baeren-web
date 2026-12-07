@@ -794,7 +794,8 @@ body:has(.detail:not([hidden])) .haut-schalter { display: none; }
 .plakat-bild:hover { outline: 0; }
 .plakat-text {
   aspect-ratio: 210 / 297;                 /* A4 hoch */
-  background: #f6f5f1; padding: 8% 7.5%;
+  position: relative;
+  background: #fff; padding: 8% 7.5% 15%;
   font-weight: 700; line-height: 1.14; letter-spacing: 0;
   text-transform: uppercase; text-align: justify; hyphens: auto; -webkit-hyphens: auto;
   overflow-wrap: break-word; overflow: hidden;
@@ -803,11 +804,22 @@ body:has(.detail:not([hidden])) .haut-schalter { display: none; }
 .plakat-text h2 { margin-bottom: 0.3em; }
 .plakat-text .unter { text-align: center; margin-bottom: 1.3em; }
 .plakat-text p { margin: 0; }
+.plakat-fuss {                             /* Fusszeile wie bei den Fotos */
+  position: absolute; left: 0; right: 0; bottom: 0; padding: 0 10px 8px;
+  font-size: 13px; font-weight: 400; line-height: 1.3; letter-spacing: 0;
+  text-transform: none; text-align: left; color: var(--grau);
+  opacity: 0; transition: opacity 0.3s ease;
+}
+.plakat-text:hover .plakat-fuss, .plakat-text:focus-visible .plakat-fuss { opacity: 1; }
+/* grauer Grund, weisse Blätter */
+:root.huette, .huette body { background: #e6e5e1; }
+:root.huette.nacht, .huette.nacht body { background: #000; }
+:root.nacht .plakat-text { background: #1e1e1e; }
 .plakat-text p + p, .plakat-text p + h3 { margin-top: 1em; }
 .plakat:hover { outline: 1px solid var(--tinte); outline-offset: -1px; }
-:root.nacht .plakat-text { background: #1b1b1b; }
 @media (max-width: 720px) {
   .plakatwand { columns: 2; column-gap: 3px; }
+  .plakat-fuss { opacity: 1; font-size: 11px; padding: 0 6px 5px; }
   .plakat { margin-bottom: 3px; }
   :root .kopf-links:has(.huette-knopf:not([hidden])) { gap: 12px; }
 }
