@@ -365,41 +365,86 @@ function huette() {
 function klartext(t) {
   return String(t || "").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/\*\*?|__/g, "").trim();
 }
+/* Textkacheln: immer im Format A4 (hoch), nur längere Texte.
+   Absätze (mit Zwischentitel) werden zu Blöcken von etwa 400–700 Zeichen (Handy 200–330) zusammengefasst,
+   der erste Block trägt Titel und Untertitel des Projekts. Kurze Reste fallen weg.
+   Die Schrift wird pro Kachel so verkleinert, dass der Text ins A4 passt (passeHuette). */
+function huetteBloecke(p) {
+  const schmal = innerWidth <= 720;   /* Handy: kleinere Blöcke, damit die Schrift lesbar bleibt */
+  const HUETTE_MIN = schmal ? 140 : 220, HUETTE_ZIEL = schmal ? 200 : 420, HUETTE_MAX = schmal ? 330 : 720;
+  const teile = [];
+  let zt = "";
+  String(p.text || "").split(/\n\s*\n/).forEach((abs) => {
+    abs = abs.trim(); if (!abs) return;
+    if (abs.startsWith("## ")) { zt = klartext(abs.slice(3)); return; }
+    /* sehr lange Absätze an Satzgrenzen teilen */
+    let rest = klartext(abs), erst = true;
+    while (rest.length > HUETTE_MAX) {
+      const saetze = rest.split(/(?<=[.!?:])\s+/);
+      let stueck = "";
+      while (saetze.length && (stueck.length + saetze[0].length < HUETTE_ZIEL || !stueck)) stueck += (stueck ? " " : "") + saetze.shift();
+      if (!saetze.length) break;
+      teile.push({ titel: erst ? zt : "", text: stueck }); erst = false;
+      rest = saetze.join(" ");
+    }
+    teile.push({ titel: erst ? zt : "", text: rest }); zt = "";
+  });
+  (p.listen || []).forEach((l) => {
+    const namen = (l.eintraege || []).map((e) => klartext(e.name)).filter(Boolean);
+    if (namen.length >= 3) teile.push({ titel: l.titel || "", text: namen.join(", "), liste: true });
+  });
+  const bloecke = [];
+  let akt = { html: `<h2>${esc(p.titel)}</h2>${p.untertitel ? `<p class="unter">${esc(klartext(p.untertitel))}</p>` : ""}`, laenge: 0 };
+  const teilHtml = (t) => `${t.titel ? `<h3>${esc(t.titel)}</h3>` : ""}<p>${esc(t.text)}</p>`;
+  teile.forEach((t) => {
+    const l = t.text.length;
+    if (akt.laenge > 0 && (akt.laenge >= HUETTE_ZIEL || akt.laenge + l > HUETTE_MAX || (t.liste && akt.laenge >= HUETTE_MIN))) {
+      bloecke.push(akt); akt = { html: "", laenge: 0 };
+    }
+    akt.html += teilHtml(t); akt.laenge += l;
+  });
+  bloecke.push(akt);
+  return bloecke.filter((b) => b.laenge >= HUETTE_MIN).map((b) => b.html);
+}
 function bauHuette() {
   const kacheln = [];
   [...sichtbare, ...archiv].forEach((p) => {
     const link = `#${esc(p.id)}`;
-    const texte = [];
-    texte.push(`<h2>${esc(p.titel)}</h2>${p.untertitel ? `<p>${esc(klartext(p.untertitel))}</p>` : ""}`);
-    let zwischentitel = "";
-    String(p.text || "").split(/\n\s*\n/).forEach((abs) => {
-      abs = abs.trim(); if (!abs) return;
-      if (abs.startsWith("## ")) { zwischentitel = klartext(abs.slice(3)); return; }
-      texte.push(`${zwischentitel ? `<h3>${esc(zwischentitel)}</h3>` : ""}<p>${esc(klartext(abs))}</p>`);
-      zwischentitel = "";
-    });
-    (p.listen || []).forEach((l) => {
-      const namen = (l.eintraege || []).map((e) => klartext(e.name)).filter(Boolean);
-      if (namen.length) texte.push(`<h3>${esc(l.titel || "")}</h3><p>${esc(namen.join(", "))}</p>`);
-    });
+    const texte = huetteBloecke(p);
     let fotos = (p.bilder || []).filter((b) => b.bild && (!b.entwurf || VORSCHAU));
     if (!fotos.length && p.cover) fotos = [{ bild: p.cover }];
     for (let i = fotos.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [fotos[i], fotos[j]] = [fotos[j], fotos[i]]; }
-    fotos = fotos.slice(0, Math.max(3, Math.min(8, texte.length * 2)));
-    /* abwechselnd Text und ein bis zwei Fotos, wie angeschlagen */
+    fotos = fotos.slice(0, Math.max(3, Math.min(8, texte.length * 2 + 1)));
+    const foto = (b) => `<a class="plakat plakat-bild" href="${link}"><img src="${esc(pfad(b.bild))}" alt="${esc(b.text || p.titel)}" loading="lazy"></a>`;
     const reihe = [];
     let f = 0;
-    texte.forEach((t, i) => {
-      reihe.push(`<a class="plakat plakat-text" href="${link}">${t}</a>`);
-      const n = i === 0 ? 1 : (Math.random() < 0.5 ? 1 : 2);
-      for (let k = 0; k < n && f < fotos.length; k++, f++)
-        reihe.push(`<a class="plakat plakat-bild" href="${link}"><img src="${esc(pfad(fotos[f].bild))}" alt="${esc(fotos[f].text || p.titel)}" loading="lazy"></a>`);
+    if (fotos.length) reihe.push(foto(fotos[f++]));      /* jedes Projekt beginnt mit einem Bild */
+    texte.forEach((t) => {
+      reihe.push(`<a class="plakat plakat-text" href="${link}"><span class="plakat-satz">${t}</span></a>`);
+      const n = Math.random() < 0.5 ? 1 : 2;
+      for (let k = 0; k < n && f < fotos.length; k++) reihe.push(foto(fotos[f++]));
     });
-    while (f < fotos.length) { reihe.push(`<a class="plakat plakat-bild" href="${link}"><img src="${esc(pfad(fotos[f].bild))}" alt="${esc(fotos[f].text || p.titel)}" loading="lazy"></a>`); f++; }
+    while (f < fotos.length) reihe.push(foto(fotos[f++]));
     kacheln.push(`<section class="plakatgruppe">${reihe.join("")}</section>`);
   });
   $("#buehne").innerHTML = `<div class="plakatwand" lang="${EN ? "en" : "de-CH"}">${kacheln.join("")}</div>`;
+  passeHuette();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(passeHuette);
 }
+/* Schrift so gross wie möglich, aber der ganze Text im A4 */
+function passeHuette() {
+  const start = innerWidth <= 720 ? 11 : 14;
+  document.querySelectorAll(".plakat-text").forEach((k) => {
+    let g = start;
+    k.style.fontSize = g + "px";
+    while (k.scrollHeight > k.clientHeight + 1 && g > 7) { g -= 0.5; k.style.fontSize = g + "px"; }
+  });
+}
+let huetteZeit;
+addEventListener("resize", () => {
+  if (!document.documentElement.classList.contains("huette")) return;
+  clearTimeout(huetteZeit); huetteZeit = setTimeout(passeHuette, 150);
+});
 function zeigeHuetteSchalter() {
   const k = $("#huette-schalter");
   if (!huetteErlaubt()) return;
