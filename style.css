@@ -762,7 +762,7 @@ body:has(.detail:not([hidden])) .haut-schalter { display: none; }
 .haut-kleister .detail-text h1 + * { margin-top: 10px; }
 @media (max-width: 720px) { .kopf-links:has(.bilder-knopf:not([hidden])) { gap: 18px; } }
 /* Nur Bilder: Startseite darf auch auf dem Computer scrollen (sonst auf einen Bildschirm begrenzt) */
-.nur-bilder body:not(.vorschau) { height: auto; min-height: 100vh; overflow: visible; display: block; }
+.nur-bilder body:not(.vorschau), .huette body:not(.vorschau) { height: auto; min-height: 100vh; overflow: visible; display: block; }
 .nur-bilder body:not(.vorschau) .buehne { margin-block: 0; }
 
 /* Memory: geheimes Symbol, erscheint nur, wenn Nacht UND Kamera (Nur Bilder) an sind → /memory/ */
@@ -775,4 +775,32 @@ body:has(.detail:not([hidden])) .haut-schalter { display: none; }
   :root.nacht.nur-bilder .sprache[hidden] ~ .memory-knopf { margin-left: auto; }
   :root.nacht.nur-bilder .sprache[hidden] ~ .bilder-knopf { margin-left: 0; }
   :root.nacht.nur-bilder .kopf-links { gap: 14px; }
+}
+
+/* ---------- Hütte (Haus-Symbol, PROTOTYP): Plakatwand wie an der Hütte der Adväntsgass ---------- */
+.huette-knopf svg path.tuer { fill: none; }
+.huette-knopf[aria-pressed="true"] svg path.tuer { stroke: var(--papier); }
+.huette .buehne { height: auto; margin-inline: 0; padding: 24px 6px 40px; }
+.plakatwand { columns: 4 250px; column-gap: 4px; }
+.plakatgruppe { display: contents; }
+.plakat { display: block; break-inside: avoid; margin: 0 0 4px; text-decoration: none; color: var(--tinte); }
+.plakat-bild img { width: 100%; display: block; }
+.plakat-text {
+  background: #f1f0ec; padding: 14px 14px 16px;
+  font-weight: 500; font-size: 12.5px; line-height: 1.35; letter-spacing: 0.02em;
+  text-transform: uppercase; text-align: justify; hyphens: auto; -webkit-hyphens: auto;
+  overflow-wrap: break-word; overflow: hidden;
+}
+.plakat-text h2, .plakat-text h3 { font: inherit; text-align: center; margin: 0 0 12px; }
+.plakat-text h2 { font-size: 15px; }
+.plakat-text p { margin: 0; }
+.plakat-text p + p { margin-top: 10px; }
+.plakat:hover { outline: 1px solid var(--tinte); outline-offset: -1px; }
+:root.nacht .plakat-text { background: #1b1b1b; }
+@media (max-width: 720px) {
+  .plakatwand { columns: 2; column-gap: 3px; }
+  .plakat { margin-bottom: 3px; }
+  .plakat-text { font-size: 10.5px; padding: 10px 9px 12px; }
+  .plakat-text h2 { font-size: 12px; }
+  :root .kopf-links:has(.huette-knopf:not([hidden])) { gap: 12px; }
 }

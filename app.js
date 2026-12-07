@@ -310,13 +310,19 @@ function bauFotoWand() {
   });
 }
 function zeigeStartseite() {
-  const an = nurBilder();
+  const wand = huette();
+  const an = !wand && nurBilder();
   document.documentElement.classList.toggle("nur-bilder", an);
+  document.documentElement.classList.toggle("huette", wand);
   const k = $("#bilder-schalter");
   k.setAttribute("aria-pressed", an ? "true" : "false");
   k.setAttribute("aria-label", an ? (EN ? "Back to all" : "Wieder alles zeigen") : (EN ? "Pictures only" : "Nur Bilder zeigen"));
+  const h = $("#huette-schalter");
+  h.setAttribute("aria-pressed", wand ? "true" : "false");
+  h.setAttribute("aria-label", wand ? (EN ? "Back to all" : "Wieder alles zeigen") : (EN ? "Poster wall like at the hut" : "Plakatwand wie an der Hütte"));
   const buehne = $("#buehne");
   buehne.classList.remove("bereit");
+  if (wand) { bauHuette(); buehne.classList.add("bereit"); return; }
   if (an) { bauFotoWand(); buehne.classList.add("bereit"); return; }
   bauBuehne();
   starteVideos(buehne);
@@ -331,11 +337,80 @@ function zeigeBilderSchalter() {
   k.hidden = false;
   k.addEventListener("click", (e) => {
     if (e.detail > 0) k.blur();   /* mit der Maus: kein Rahmen stehen lassen */
-    const neu = !nurBilder();
-    try { sessionStorage.setItem("nurbilder", neu ? "1" : "0"); } catch (e) {}
+    const neu = huette() ? true : !nurBilder();
+    try { sessionStorage.setItem("nurbilder", neu ? "1" : "0"); if (neu) sessionStorage.setItem("huette", "0"); } catch (e) {}
     const q = new URLSearchParams(location.search);
     if (q.has("bilder")) {
       q.delete("bilder");
+      const rest = q.toString().replace(/=(&|$)/g, "$1");
+      history.replaceState(history.state, "", location.pathname + (rest ? "?" + rest : "") + location.hash);
+    }
+    if (!$("#detail").hidden) zurStartseite();
+    zeigeStartseite();
+    window.scrollTo(0, 0);
+  });
+}
+
+
+/* ---------- Hütte (Haus-Symbol, PROTOTYP nur ?vorschau/?ansicht) ----------
+   Startseite als Plakatwand wie an der Hütte der Adväntsgass: Fotos und Textkacheln
+   aus den Projekten (Titel/Untertitel, Absätze des Texts, Listen), dicht aneinander.
+   Klick auf eine Kachel öffnet das Projekt. Schliesst «Nur Bilder» aus. Zum Testen: ?huette */
+function huetteErlaubt() { return !!(VORSCHAU || ANSICHT); }
+function huette() {
+  if (!huetteErlaubt()) return false;
+  if (new URLSearchParams(location.search).has("huette")) return true;
+  try { return sessionStorage.getItem("huette") === "1"; } catch (e) { return false; }
+}
+function klartext(t) {
+  return String(t || "").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/\*\*?|__/g, "").trim();
+}
+function bauHuette() {
+  const kacheln = [];
+  [...sichtbare, ...archiv].forEach((p) => {
+    const link = `#${esc(p.id)}`;
+    const texte = [];
+    texte.push(`<h2>${esc(p.titel)}</h2>${p.untertitel ? `<p>${esc(klartext(p.untertitel))}</p>` : ""}`);
+    let zwischentitel = "";
+    String(p.text || "").split(/\n\s*\n/).forEach((abs) => {
+      abs = abs.trim(); if (!abs) return;
+      if (abs.startsWith("## ")) { zwischentitel = klartext(abs.slice(3)); return; }
+      texte.push(`${zwischentitel ? `<h3>${esc(zwischentitel)}</h3>` : ""}<p>${esc(klartext(abs))}</p>`);
+      zwischentitel = "";
+    });
+    (p.listen || []).forEach((l) => {
+      const namen = (l.eintraege || []).map((e) => klartext(e.name)).filter(Boolean);
+      if (namen.length) texte.push(`<h3>${esc(l.titel || "")}</h3><p>${esc(namen.join(", "))}</p>`);
+    });
+    let fotos = (p.bilder || []).filter((b) => b.bild && (!b.entwurf || VORSCHAU));
+    if (!fotos.length && p.cover) fotos = [{ bild: p.cover }];
+    for (let i = fotos.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [fotos[i], fotos[j]] = [fotos[j], fotos[i]]; }
+    fotos = fotos.slice(0, Math.max(3, Math.min(8, texte.length * 2)));
+    /* abwechselnd Text und ein bis zwei Fotos, wie angeschlagen */
+    const reihe = [];
+    let f = 0;
+    texte.forEach((t, i) => {
+      reihe.push(`<a class="plakat plakat-text" href="${link}">${t}</a>`);
+      const n = i === 0 ? 1 : (Math.random() < 0.5 ? 1 : 2);
+      for (let k = 0; k < n && f < fotos.length; k++, f++)
+        reihe.push(`<a class="plakat plakat-bild" href="${link}"><img src="${esc(pfad(fotos[f].bild))}" alt="${esc(fotos[f].text || p.titel)}" loading="lazy"></a>`);
+    });
+    while (f < fotos.length) { reihe.push(`<a class="plakat plakat-bild" href="${link}"><img src="${esc(pfad(fotos[f].bild))}" alt="${esc(fotos[f].text || p.titel)}" loading="lazy"></a>`); f++; }
+    kacheln.push(`<section class="plakatgruppe">${reihe.join("")}</section>`);
+  });
+  $("#buehne").innerHTML = `<div class="plakatwand" lang="${EN ? "en" : "de-CH"}">${kacheln.join("")}</div>`;
+}
+function zeigeHuetteSchalter() {
+  const k = $("#huette-schalter");
+  if (!huetteErlaubt()) return;
+  k.hidden = false;
+  k.addEventListener("click", (e) => {
+    if (e.detail > 0) k.blur();
+    const neu = !huette();
+    try { sessionStorage.setItem("huette", neu ? "1" : "0"); if (neu) sessionStorage.setItem("nurbilder", "0"); } catch (err) {}
+    const q = new URLSearchParams(location.search);
+    if (q.has("huette") || q.has("bilder")) {
+      q.delete("huette"); q.delete("bilder");
       const rest = q.toString().replace(/=(&|$)/g, "$1");
       history.replaceState(history.state, "", location.pathname + (rest ? "?" + rest : "") + location.hash);
     }
@@ -1043,7 +1118,8 @@ async function start() {
 
   zeigeHautSchalter();
   zeigeBilderSchalter();
-  if (nurBilder()) zeigeStartseite();
+  zeigeHuetteSchalter();
+  if (nurBilder() || huette()) zeigeStartseite();
   else { bauBuehne(); starteVideos($("#buehne")); }
   verteileWennBereit();
   document.querySelectorAll("[data-name]").forEach((el) => (el.textContent = KONTAKT.name));
