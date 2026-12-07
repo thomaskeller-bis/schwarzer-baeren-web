@@ -778,8 +778,9 @@ body:has(.detail:not([hidden])) .haut-schalter { display: none; }
 }
 
 /* ---------- Hütte (Haus-Symbol, PROTOTYP): Plakatwand wie an der Hütte der Adväntsgass ---------- */
-.huette-knopf svg path.tuer { fill: none; }
-.huette-knopf[aria-pressed="true"] svg path.tuer { stroke: var(--papier); }
+.huette-knopf svg { stroke-linecap: round; }
+.huette-knopf svg path { fill: none !important; }
+.huette-knopf[aria-pressed="true"] svg .fenster { fill: currentColor !important; }
 .huette .buehne { height: auto; margin-inline: 0; padding: 24px 6px 40px; }
 .plakatwand { columns: 4 250px; column-gap: 4px; }
 .plakatgruppe { display: contents; }
