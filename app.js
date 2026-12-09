@@ -465,8 +465,8 @@ async function bauHuette() {
      noch neben einem anderen Blatt stehen; sonst kommt zuerst ein weiteres Foto. */
   const N = huetteSpalten(); huetteN = N;
   const spalten = Array.from({ length: N }, () => ({ hoehe: 0, teile: [] }));
-  /* TEST nur in ?vorschau/?ansicht: Kacheln ohne Abstand (Klasse huette-dicht) */
-  const dicht = !!(VORSCHAU || ANSICHT);
+  /* Kacheln ohne Abstand (Klasse huette-dicht), öffentlich seit 9.12.2026 */
+  const dicht = true;
   document.documentElement.classList.toggle("huette-dicht", dicht);
   const luecke = dicht ? 0 : innerWidth <= 720 ? 3 : 4;
   const breite = (($("#buehne").clientWidth || innerWidth) - 2 * luecke - (N - 1) * luecke) / N;
