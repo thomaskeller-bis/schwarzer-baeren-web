@@ -825,3 +825,7 @@ body:has(.detail:not([hidden])) .haut-schalter { display: none; }
   .plakat { margin-bottom: 3px; }
   :root .kopf-links:has(.huette-knopf:not([hidden])) { gap: 12px; }
 }
+
+/* TEST (nur Vorschau): Hütte ohne Abstand zwischen den Kacheln */
+.huette-dicht .plakatwand { gap: 0; padding: 0; }
+.huette-dicht .plakat { margin-bottom: 0; }
