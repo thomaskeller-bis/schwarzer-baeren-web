@@ -47,21 +47,24 @@ bilder/               Fotos, ein Ordner pro Projekt
   Ausschalten, sobald die Seite öffentlich sein soll.
   Die künftige öffentliche Seite (ohne Entwürfe) sieht man vorher unter `?ansicht`.
 
-## Clubkarte bestellen (MailerLite)
+## Clubkarte bestellen (Google Tabelle)
 
-Auf der Projektseite «Clubkarte» gibt es ein Bestellformular. Es schickt die Angaben an MailerLite,
-wie das Newsletter-Formular. Bezahlung und Übergabe der Karte klären wir danach persönlich.
+Auf der Projektseite «Clubkarte» gibt es ein Bestellformular. Es schreibt jede Bestellung direkt in die
+Google-Tabelle «00 Interessenten Clubkarte» und vergibt dabei die nächste freie Kartennummer ab 100
+(1–99 vergebt ihr persönlich). Die Person sieht ihre Nummer gleich nach dem Absenden.
+Wer das Häkchen «Ich möchte auch den Newsletter» setzt, wird zusätzlich bei MailerLite angemeldet.
 
-1. In MailerLite unter Subscribers → Fields diese eigenen Felder anlegen (Schlüssel genau so):
-   `adresse` (Text), `ort` (Text), `betrag` (Zahl), `nachricht` (Text).
-   Vorname, Nachname und E-Mail sind die Standardfelder `name`, `last_name`, `email`.
-2. Ein eigenes Formular (z.B. «Clubkarte») mit einer eigenen Gruppe anlegen, damit die Bestellungen
-   nicht im Newsletter landen. Die Formular-Adresse (…/jsonp/…/forms/…/subscribe) im Admin unter
-   Kontakt bei «Clubkarte-Bestellformular» eintragen.
-3. Unter `?vorschau` erscheint das Formular immer (ohne Adresse mit dem Hinweis «Noch nicht verbunden»,
-   mit Adresse kann man es dort schon ausprobieren).
-4. Öffentlich wird es erst mit eingetragener Adresse UND dem Häkchen «Clubkarte-Bestellformular öffentlich
+1. Tabelle öffnen → Erweiterungen → Apps Script → den ganzen Inhalt von `werkzeug/clubkarte-apps-script.gs`
+   einfügen und speichern.
+2. Bereitstellen → Neue Bereitstellung → Web-App · Ausführen als: Ich · Zugriff: Jeder → Bereitstellen,
+   Berechtigungen erlauben.
+3. Die Web-App-URL (…/exec) im Admin unter Kontakt bei «Clubkarte-Bestellformular» eintragen.
+4. Unter `?vorschau` erscheint das Formular immer (ohne Adresse mit dem Hinweis «nicht verbunden»,
+   mit Adresse kann man es dort schon ausprobieren; Testzeilen danach in der Tabelle löschen).
+5. Öffentlich wird es erst mit eingetragener Adresse UND dem Häkchen «Clubkarte-Bestellformular öffentlich
    zeigen» (`clubkarte_formular_zeigen`). Der Satz im Datenschutz erscheint gleichzeitig.
+
+Eine MailerLite-Formular-Adresse funktioniert weiterhin (dann ohne Kartennummer, Felder adresse, ort, betrag, nachricht).
 
 ## Lokal anschauen
 

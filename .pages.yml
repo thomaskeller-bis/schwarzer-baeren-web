@@ -282,7 +282,7 @@ content:
         label: Newsletter-Seite – Bild rechts (optional)
         type: image
       - name: clubkarte_formular
-        label: Clubkarte-Bestellformular – Formular-Adresse von MailerLite (…/jsonp/…/forms/…/subscribe). Leer = kein Formular auf der Clubkarte-Seite. Eigene Felder bei MailerLite – adresse, ort, betrag, nachricht (siehe LIESMICH.md).
+        label: Clubkarte-Bestellformular – Web-App-URL des Google-Skripts in der Tabelle (https://script.google.com/macros/s/…/exec, siehe LIESMICH.md). Leer = kein Formular auf der Clubkarte-Seite.
         type: string
       - name: clubkarte_formular_zeigen
         label: Clubkarte-Bestellformular öffentlich zeigen (nur zusammen mit der Formular-Adresse; aus = nur in der Vorschau ?vorschau). Schaltet auch den Satz im Datenschutz.

@@ -115,7 +115,7 @@ const TEXTE = {
   name: ["Name", "Last name"],
   mail: ["E-Mail", "Email"],
   anmelden: ["Anmelden", "Subscribe"],
-  nichtVerbunden: ["Nur in der Vorschau sichtbar, für euch: Das Formular ist noch nicht mit MailerLite verbunden. Im Admin unter Kontakt die Formular-Adresse eintragen.", "Only visible in the preview, for you: the form is not connected to MailerLite yet. Enter the form address in the admin under Kontakt."],
+  nichtVerbunden: ["Nur in der Vorschau sichtbar, für euch: Das Formular ist noch nicht verbunden. Im Admin unter Kontakt die Formular-Adresse eintragen.", "Only visible in the preview, for you: the form is not connected yet. Enter the form address in the admin under Kontakt."],
   abmelden: ["Abmelden kannst du dich jederzeit über den Link in jedem Newsletter. Mehr dazu unter", "You can unsubscribe at any time via the link in every newsletter. More under"],
   datenschutz: ["Datenschutz", "Privacy"],
   pruefen: ["Bitte Vorname und eine gültige E-Mail-Adresse angeben.", "Please enter your first name and a valid email address."],
@@ -135,11 +135,12 @@ const TEXTE = {
   ckFreiwillig: ["freiwillig", "optional"],
   ckKnopf: ["Clubkarte bestellen", "Order club card"],
   ckPruefen: ["Bitte Vorname, Nachname, eine gültige E-Mail-Adresse, Adresse und einen Betrag ab CHF 200 angeben.", "Please enter your first and last name, a valid email address, your address and an amount of CHF 200 or more."],
-  ckDanke: ["Danke! Du kannst den Betrag jetzt überweisen oder per Twint schicken, mit dem Vermerk «Clubkarte» und deinem Namen. Lieber bar? Melde dich einfach. Wir melden uns wegen der Übergabe der Karte.", "Thank you! You can now transfer the amount or send it via Twint, with the reference «Clubkarte» and your name. Prefer cash? Just get in touch. We'll be in touch about handing over the card."],
+  ckDanke: ["Danke! Du kannst den Betrag jetzt überweisen oder per Twint schicken, mit dem Vermerk «Clubkarte» und deinem Namen. Lieber bar? Melde dich bei uns, wir treffen dich gerne. Wir melden uns wegen der Übergabe der Karte.", "Thank you! You can now transfer the amount or send it via Twint, with the reference «Clubkarte» and your name. Prefer cash? Get in touch, we'd be happy to meet you. We'll be in touch about handing over the card."],
+  ckDankeNr: ["Danke! Deine Clubkarte hat die Nummer {nr}. Du kannst den Betrag jetzt überweisen oder per Twint schicken, mit dem Vermerk «Clubkarte {nr}» und deinem Namen. Lieber bar? Melde dich bei uns, wir treffen dich gerne. Wir melden uns wegen der Übergabe der Karte.", "Thank you! Your club card number is {nr}. You can now transfer the amount or send it via Twint, with the reference «Clubkarte {nr}» and your name. Prefer cash? Get in touch, we'd be happy to meet you. We'll be in touch about handing over the card."],
   ckZahlung: ["Bezahlung", "Payment"],
   ckUeberweisung: ["Überweisung", "Bank transfer"],
   ckBar: ["Bar", "Cash"],
-  ckBarText: ["Melde dich bei uns, wir finden einen Moment:", "Get in touch and we'll find a moment:"],
+  ckBarText: ["Melde dich bei uns, wir treffen dich gerne:", "Get in touch, we'd be happy to meet you:"],
   ckVermerk: ["Vermerk: «Clubkarte» und dein Name", "Reference: «Clubkarte» and your name"],
   ckFolgt: ["folgt", "to follow"],
   ckKlein: ["Deine Angaben brauchen wir nur für die Clubkarte. Mehr dazu unter", "We only use your details for the club card. More under"],
@@ -848,7 +849,7 @@ function oeffneImpressum() {
         <p>Wir sammeln über diese Seite keine Daten über euch, ausser ihr meldet euch für den Newsletter an${clubkarteDatenschutz() ? " oder bestellt eine Clubkarte" : ""}. Es gibt keine Cookies und kein Tracking. Die Schriften liegen auf unserem eigenen Server.</p>
         <p>Musik und Filme: Auf einigen Projektseiten gibt es Musik von Spotify und Filme von YouTube. Diese Player laden erst, wenn ihr auf den Play-Knopf klickt. Erst dann werden Daten (zum Beispiel eure IP-Adresse) an Spotify oder YouTube (Google) übertragen, und diese können Cookies setzen. Es gelten die Datenschutzbestimmungen von <a href="https://www.spotify.com/ch-de/legal/privacy-policy/" target="_blank" rel="noopener">Spotify</a> und <a href="https://policies.google.com/privacy?hl=de" target="_blank" rel="noopener">Google</a>.</p>
         ${KONTAKT.newsletter ? `<p>Newsletter: Wenn ihr euch anmeldet, speichern wir Vorname, Name und E-Mail-Adresse bei ${esc(newsletterAnbieter())}, nur um euch den Newsletter zu schicken.${newsletterAnbieter() === "MailerLite" ? " MailerLite speichert die Daten in der EU." : ""} Abmelden könnt ihr euch jederzeit über den Link in jedem Newsletter, dann löschen wir eure Angaben.</p>` : ""}
-        ${clubkarteDatenschutz() ? `<p>Clubkarte: Wenn ihr eine Clubkarte bestellt, speichern wir Name, Adresse, E-Mail-Adresse und Betrag bei ${esc(clubkarteDatenschutz())}${clubkarteDatenschutz() === "MailerLite" ? " (in der EU)" : ""}, nur um die Karte abzuwickeln.</p>` : ""}
+        ${clubkarteDatenschutz() ? `<p>Clubkarte: Wenn ihr eine Clubkarte bestellt, speichern wir Name, Adresse, E-Mail-Adresse und Betrag ${clubkarteDatenschutz() === "Google" ? "in unserer Mitgliederliste (Google Tabelle, Google Workspace)" : "bei " + esc(clubkarteDatenschutz())}${clubkarteDatenschutz() === "MailerLite" ? " (in der EU)" : ""}, nur um die Karte abzuwickeln und euer Guthaben zu führen. Wer zusätzlich das Häkchen beim Newsletter setzt, wird auch für den Newsletter angemeldet (siehe oben).</p>` : ""}
         <p>Die Seite wird bei Vercel Inc. gehostet. Beim Aufruf speichert Vercel technisch notwendige Angaben wie IP-Adresse und Zeitpunkt, um die Seite auszuliefern und vor Missbrauch zu schützen.</p>
         <p>Wenn ihr uns eine Mail schreibt, verwenden wir eure Angaben nur, um zu antworten. Unsere Mails laufen über Google Workspace.</p>
         <p>Fragen dazu: <a href="mailto:info@baerimschafspelz.ch">info@baerimschafspelz.ch</a></p>
@@ -874,7 +875,7 @@ function oeffneImpressumEn() {
         <p>We do not collect any data about you through this site unless you sign up for the newsletter${clubkarteDatenschutz() ? " or order a club card" : ""}. There are no cookies and no tracking. The fonts are hosted on our own server.</p>
         <p>Music and films: some project pages include music from Spotify and films from YouTube. These players only load when you click the play button. Only then is data (for example your IP address) sent to Spotify or YouTube (Google), and they may set cookies. The privacy policies of <a href="https://www.spotify.com/ch-en/legal/privacy-policy/" target="_blank" rel="noopener">Spotify</a> and <a href="https://policies.google.com/privacy?hl=en" target="_blank" rel="noopener">Google</a> apply.</p>
         ${KONTAKT.newsletter ? `<p>Newsletter: when you sign up, we store your first name, last name and email address with ${esc(newsletterAnbieter())}, solely to send you the newsletter.${newsletterAnbieter() === "MailerLite" ? " MailerLite stores the data in the EU." : ""} You can unsubscribe at any time via the link in every newsletter; we then delete your details.</p>` : ""}
-        ${clubkarteDatenschutz() ? `<p>Club card: when you order a club card, we store your name, address, email address and amount with ${esc(clubkarteDatenschutz())}${clubkarteDatenschutz() === "MailerLite" ? " (in the EU)" : ""}, solely to handle the card.</p>` : ""}
+        ${clubkarteDatenschutz() ? `<p>Club card: when you order a club card, we store your name, address, email address and amount ${clubkarteDatenschutz() === "Google" ? "in our member list (Google Sheet, Google Workspace)" : "with " + esc(clubkarteDatenschutz())}${clubkarteDatenschutz() === "MailerLite" ? " (in the EU)" : ""}, solely to handle the card and keep track of your credit. If you also tick the newsletter box, you will be signed up for the newsletter as well (see above).</p>` : ""}
         <p>The site is hosted by Vercel Inc. When you visit, Vercel stores technically necessary information such as IP address and time in order to deliver the site and protect it from abuse.</p>
         <p>If you send us an email, we only use your details to reply. Our email runs on Google Workspace.</p>
         <p>Questions: <a href="mailto:info@baerimschafspelz.ch">info@baerimschafspelz.ch</a></p>
@@ -889,6 +890,7 @@ function newsletterAnbieter(adresse = KONTAKT.newsletter) {
   const u = String(adresse || "");
   if (/list-manage\.com/.test(u)) return "Mailchimp";
   if (/mailerlite\.com/.test(u)) return "MailerLite";
+  if (/script\.google(usercontent)?\.com/.test(u)) return "Google";
   return u ? tx("anbieter") : "";
 }
 
@@ -1048,7 +1050,7 @@ function clubkarteZahlungHtml() {
    in der Vorschau immer (ohne Adresse: geplant ist MailerLite) */
 function clubkarteDatenschutz() {
   if (!(clubkarteOeffentlich() || VORSCHAU || ANSICHT)) return "";
-  return KONTAKT.clubkarte_formular ? newsletterAnbieter(KONTAKT.clubkarte_formular) : "MailerLite";
+  return KONTAKT.clubkarte_formular ? newsletterAnbieter(KONTAKT.clubkarte_formular) : "Google";
 }
 
 function sendeClubkarte(e) {
@@ -1067,8 +1069,24 @@ function sendeClubkarte(e) {
     nl.append("ml-submit", "1"); nl.append("anticsrf", "true");
     fetch(String(KONTAKT.newsletter), { method: "POST", body: nl, mode: "no-cors" }).catch(() => {});
   }
-  /* eigene Felder bei MailerLite: adresse, ort, betrag, nachricht */
-  sendeMailerLite(String(KONTAKT.clubkarte_formular), {
+  const url = String(KONTAKT.clubkarte_formular);
+  /* Google Tabelle (Apps Script, werkzeug/clubkarte-apps-script.gs): Antwort enthält die Kartennummer */
+  if (newsletterAnbieter(url) === "Google") {
+    const status = formularSendet(f, meldung);
+    fetch(url, { method: "POST", body: JSON.stringify({
+      vorname: d.vorname, nachname: d.nachname, mail: d.mail, adresse: d.adresse, ort: d.ort,
+      betrag: d.betrag, nachricht: d.nachricht || "", newsletter: !!d.newsletter, website: d.website || ""
+    }) })
+      .then((r) => r.json())
+      .then((r) => {
+        if (!r || !r.ok) return status.fehler(r && r.fehler && r.fehler !== "intern" ? tx("ckPruefen") : "");
+        status.fertig(r.nummer ? tx("ckDankeNr").replaceAll("{nr}", r.nummer) : (KONTAKT.clubkarte_formular_danke || tx("ckDanke")));
+      })
+      .catch(() => status.fehler());
+    return;
+  }
+  /* MailerLite: eigene Felder adresse, ort, betrag, nachricht */
+  sendeMailerLite(url, {
     email: d.mail, name: d.vorname, last_name: d.nachname,
     adresse: d.adresse, ort: d.ort, betrag: d.betrag, nachricht: d.nachricht || ""
   }, formularSendet(f, meldung), KONTAKT.clubkarte_formular_danke || tx("ckDanke"));
