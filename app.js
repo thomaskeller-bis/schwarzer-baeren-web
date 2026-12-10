@@ -135,7 +135,13 @@ const TEXTE = {
   ckFreiwillig: ["freiwillig", "optional"],
   ckKnopf: ["Clubkarte bestellen", "Order club card"],
   ckPruefen: ["Bitte Vorname, Nachname, eine gültige E-Mail-Adresse, Adresse und einen Betrag ab CHF 200 angeben.", "Please enter your first and last name, a valid email address, your address and an amount of CHF 200 or more."],
-  ckDanke: ["Danke! Wir melden uns bei dir wegen der Bezahlung und der Übergabe der Karte.", "Thank you! We will get in touch about payment and handing over the card."],
+  ckDanke: ["Danke! Du kannst den Betrag jetzt überweisen oder per Twint schicken, mit dem Vermerk «Clubkarte» und deinem Namen. Lieber bar? Melde dich einfach. Wir melden uns wegen der Übergabe der Karte.", "Thank you! You can now transfer the amount or send it via Twint, with the reference «Clubkarte» and your name. Prefer cash? Just get in touch. We'll be in touch about handing over the card."],
+  ckZahlung: ["Bezahlung", "Payment"],
+  ckUeberweisung: ["Überweisung", "Bank transfer"],
+  ckBar: ["Bar", "Cash"],
+  ckBarText: ["Melde dich bei uns, wir finden einen Moment:", "Get in touch and we'll find a moment:"],
+  ckVermerk: ["Vermerk: «Clubkarte» und dein Name", "Reference: «Clubkarte» and your name"],
+  ckFolgt: ["folgt", "to follow"],
   ckKlein: ["Deine Angaben brauchen wir nur für die Clubkarte. Mehr dazu unter", "We only use your details for the club card. More under"],
   bald: ["Wir sind bald online.", "We will be online soon."],
   zurTag: ["Zur Tag-Version", "Switch to day version"],
@@ -1018,7 +1024,25 @@ function clubkarteHtml() {
           <p class="nl-meldung" id="ck-meldung" role="status">${bereit ? "" : tx("nichtVerbunden")}</p>
         </form>
         <p class="mono nl-klein">${tx("ckKlein")} <a href="#impressum">${tx("datenschutz")}</a>.</p>
+        ${clubkarteZahlungHtml()}
       </div>`;
+}
+/* Bezahlung: Überweisung, Twint, bar. Angaben im CMS unter Kontakt (zahlung_*).
+   Fehlt etwas, steht in der Vorschau «folgt»; öffentlich fällt die Zeile weg. */
+function clubkarteZahlungHtml() {
+  const K = KONTAKT, vor = VORSCHAU || ANSICHT;
+  const folgt = `<span style="color:var(--grau)">${tx("ckFolgt")}</span>`;
+  const zeilen = [];
+  if (K.zahlung_iban || vor) zeilen.push(`<li><span>${tx("ckUeberweisung")}</span><span>${K.zahlung_iban
+    ? [K.zahlung_inhaber, "IBAN " + K.zahlung_iban, K.zahlung_bank].filter(Boolean).map(esc).join("<br>")
+    : folgt}</span></li>`);
+  if (K.zahlung_twint || vor) zeilen.push(`<li><span>Twint</span><span>${K.zahlung_twint
+    ? (/^https?:/.test(K.zahlung_twint) ? `<a href="${esc(K.zahlung_twint)}" target="_blank" rel="noopener">${EN ? "Pay with Twint" : "Mit Twint bezahlen"}</a>` : esc(K.zahlung_twint))
+    : folgt}</span></li>`);
+  zeilen.push(`<li><span>${tx("ckBar")}</span><span>${tx("ckBarText")} <a href="mailto:${esc(K.mail || "info@zumschwarzenbaeren.ch")}">${esc(K.mail || "info@zumschwarzenbaeren.ch")}</a></span></li>`);
+  return `<h2 class="mono ck-zahlung-titel">${tx("ckZahlung")}</h2>
+        <ul class="ck-zahlung">${zeilen.join("")}</ul>
+        <p class="mono nl-klein">${tx("ckVermerk")}</p>`;
 }
 /* Anbieter für den Satz im Datenschutz: öffentlich nur, wenn das Formular öffentlich ist;
    in der Vorschau immer (ohne Adresse: geplant ist MailerLite) */

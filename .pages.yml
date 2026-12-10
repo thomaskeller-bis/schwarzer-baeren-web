@@ -305,6 +305,18 @@ content:
       - name: clubkarte_formular_danke_en
         label: ↳ English (leer = deutscher Text)
         type: text
+      - name: zahlung_inhaber
+        label: Clubkarte Bezahlung – Kontoinhaber (z.B. Bär im Schafspelz GmbH, Rheingasse 17, 4058 Basel)
+        type: string
+      - name: zahlung_iban
+        label: Clubkarte Bezahlung – IBAN
+        type: string
+      - name: zahlung_bank
+        label: Clubkarte Bezahlung – Bank
+        type: string
+      - name: zahlung_twint
+        label: Clubkarte Bezahlung – Twint-Zahlungslink (https://…) oder Nummer (leer = Twint nicht anzeigen)
+        type: string
       - name: englisch_zeigen
         label: Englische Version öffentlich zeigen (Schalter EN/DE oben rechts; aus = nur in der Vorschau ?vorschau). Die englischen Texte stehen jeweils im Feld «↳ English» unter dem deutschen.
         type: boolean
