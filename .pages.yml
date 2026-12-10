@@ -75,6 +75,12 @@ content:
           - name: text_en
             label: ↳ English (leer = deutscher Text)
             type: text
+          - name: text_entwurf
+            label: Text-Entwurf (nur in der Vorschau sichtbar; leer = kein Entwurf. Bei der Clubkarte öffentlich zusammen mit dem Formular. Zeile [formular] = hier steht das Bestellformular)
+            type: text
+          - name: text_entwurf_en
+            label: ↳ English
+            type: text
           - name: instagram
             label: Instagram-Beitrag (optional, Link zum Post)
             type: string

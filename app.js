@@ -129,6 +129,8 @@ const TEXTE = {
   ckStrasse: ["Strasse", "Street"],
   ckOrt: ["PLZ/Ort", "Postcode/town"],
   ckBetrag: ["Betrag CHF", "Amount CHF"],
+  ckAb: ["ab CHF 200", "from CHF 200"],
+  ckNewsletter: ["Ich möchte auch den Newsletter", "I would also like the newsletter"],
   ckNachricht: ["Nachricht", "Message"],
   ckFreiwillig: ["freiwillig", "optional"],
   ckKnopf: ["Clubkarte bestellen", "Order club card"],
@@ -976,6 +978,21 @@ function sendeNewsletter(e) {
    Öffentlich erst mit Adresse UND Schalter clubkarte_formular_zeigen; in der Vorschau immer
    (ohne Adresse mit Hinweis). Felder bei MailerLite: siehe LIESMICH.md.
    Bezahlung und Übergabe klären wir danach persönlich. */
+/* Projekttext als Entwurf: Feld text_entwurf (+ _en) ersetzt in ?vorschau/?ansicht den Text.
+   Öffentlich bleibt «text», bis der Entwurf freigegeben (nach «text» kopiert) wird.
+   Bei der Clubkarte erscheint der Entwurf öffentlich automatisch zusammen mit dem Formular.
+   Eine Zeile «[formular]» im Text setzt dort das Clubkarte-Formular ein (sonst am Schluss). */
+function projektText(p) {
+  const entwurfAn = p.text_entwurf && (VORSCHAU || ANSICHT || (p.id === "clubkarte" && clubkarteOeffentlich()));
+  return entwurfAn ? p.text_entwurf : p.text;
+}
+function textMitFormular(p) {
+  const text = projektText(p) || "";
+  const form = p.id === "clubkarte" ? clubkarteHtml() : "";
+  const teile = text.split(/\n\s*\[formular\]\s*(?:\n|$)/);
+  if (teile.length > 1) return absaetze(teile[0]) + form + absaetze(teile.slice(1).join("\n\n"));
+  return absaetze(text) + form;
+}
 function clubkarteOeffentlich() {
   return !!(KONTAKT.clubkarte_formular && KONTAKT.clubkarte_formular_zeigen);
 }
@@ -993,8 +1010,9 @@ function clubkarteHtml() {
           <label class="zeile"><span>${tx("mail")}</span><input name="mail" type="email" autocomplete="email" required></label>
           <label class="zeile"><span>${tx("ckStrasse")}</span><input name="adresse" autocomplete="street-address" required></label>
           <label class="zeile"><span>${tx("ckOrt")}</span><input name="ort" autocomplete="address-level2" required></label>
-          <label class="zeile"><span>${tx("ckBetrag")}</span><input name="betrag" type="number" inputmode="numeric" min="200" step="10" placeholder="200" required></label>
+          <label class="zeile"><span>${tx("ckBetrag")}</span><input name="betrag" type="number" inputmode="numeric" min="200" step="10" placeholder="${tx("ckAb")}" required></label>
           <label class="zeile"><span>${tx("ckNachricht")}</span><textarea name="nachricht" rows="3" placeholder="${tx("ckFreiwillig")}"></textarea></label>
+          ${KONTAKT.newsletter ? `<label class="haken"><input type="checkbox" name="newsletter" value="ja"><span>${tx("ckNewsletter")}</span></label>` : ""}
           <input class="nl-falle" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
           <button type="submit"${bereit ? "" : " disabled"}>${tx("ckKnopf")}</button>
           <p class="nl-meldung" id="ck-meldung" role="status">${bereit ? "" : tx("nichtVerbunden")}</p>
@@ -1017,6 +1035,13 @@ function sendeClubkarte(e) {
     || !(Number(d.betrag) >= 200)) {
     meldung.textContent = tx("ckPruefen");
     return;
+  }
+  /* freiwilliges Häkchen: zusätzlich beim Newsletter anmelden (eigene Anfrage, Antwort egal) */
+  if (d.newsletter && KONTAKT.newsletter && newsletterAnbieter() === "MailerLite") {
+    const nl = new FormData();
+    nl.append("fields[email]", d.mail); nl.append("fields[name]", d.vorname); nl.append("fields[last_name]", d.nachname);
+    nl.append("ml-submit", "1"); nl.append("anticsrf", "true");
+    fetch(String(KONTAKT.newsletter), { method: "POST", body: nl, mode: "no-cors" }).catch(() => {});
   }
   /* eigene Felder bei MailerLite: adresse, ort, betrag, nachricht */
   sendeMailerLite(String(KONTAKT.clubkarte_formular), {
@@ -1113,8 +1138,7 @@ function oeffne(p) {
         : `${tx("projekt")} ${esc(nr)}`}</p>
       <h1>${esc(p.titel)}</h1>
       <p class="unter">${esc(p.untertitel || "")}</p>
-      ${absaetze(p.text)}
-      ${p.id === "clubkarte" ? clubkarteHtml() : ""}
+      ${textMitFormular(p)}
       ${musikHtml(p)}
       ${insta}
       ${liste}

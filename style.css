@@ -483,7 +483,9 @@ body.vorschau::before {
 .nl-formular textarea { resize: vertical; }
 .nl-formular input::placeholder, .nl-formular textarea::placeholder { color: var(--grau); opacity: 0.6; }
 /* Clubkarte: Bestellformular unter dem Projekttext */
-.clubkarte-bestellen { margin-top: 36px; }
+.clubkarte-bestellen { margin: 36px 0; }
+.nl-formular .haken { display: flex; gap: 10px; align-items: baseline; padding: 12px 0; border-bottom: 1px solid var(--linie); cursor: pointer; }
+.nl-formular .haken input { width: auto; accent-color: var(--tinte); }
 .nl-formular .zeile:focus-within { border-color: var(--tinte); }
 .nl-formular button {
   align-self: flex-start; margin-top: 22px; font: inherit; color: var(--tinte);
