@@ -146,6 +146,15 @@ const TEXTE = {
   ckBarText: ["Wir melden uns per Mail und treffen dich für die Übergabe.", "We'll get in touch by email and meet you for the handover."],
   ckStand: ["Bis 23. Dezember auch an unserem Stand an der Adväntsgass vor dem Bären.", "Until 23 December also at our stall at the Adväntsgass in front of the Bär."],
   ckTwintBald: ["Twint folgt bald.", "Twint coming soon."],
+  ckFehlt: ["Bitte noch ergänzen:", "Please complete:"],
+  ckMailUngueltig: ["E-Mail (gültige Adresse)", "Email (valid address)"],
+  ckBetragAb: ["Betrag (ab CHF 200)", "Amount (CHF 200 or more)"],
+  ckDankeTitel: ["Danke für deine Unterstützung!", "Thank you for your support!"],
+  ckDankeNummer: ["Deine Clubkarte: Nr. {nr}", "Your club card: no. {nr}"],
+  ckDankeRechnungText: ["Die QR-Rechnung über CHF {betrag} ist unterwegs an {mail}. Sobald deine Zahlung da ist, laden wir dein Guthaben auf und melden uns, wenn die Karte zum Abholen bereitliegt.", "The QR invoice for CHF {betrag} is on its way to {mail}. As soon as your payment arrives, we load your credit and let you know when the card is ready to pick up."],
+  ckDankeBarText: ["Wir haben dir eine Mail an {mail} geschickt und melden uns wegen der Übergabe.", "We have sent an email to {mail} and will be in touch about the handover."],
+  ckDankeSpam: ["Keine Mail bekommen? Schau im Spam nach oder schreib uns an info@zumschwarzenbaeren.ch.", "No email? Check your spam folder or write to info@zumschwarzenbaeren.ch."],
+  ckNochEine: ["Noch eine Karte bestellen", "Order another card"],
   ckKlein: ["Deine Angaben brauchen wir nur für die Clubkarte. Mehr dazu unter", "We only use your details for the club card. More under"],
   bald: ["Wir sind bald online.", "We will be online soon."],
   zurTag: ["Zur Tag-Version", "Switch to day version"],
@@ -1061,11 +1070,27 @@ function sendeClubkarte(e) {
   const f = e.target, meldung = $("#ck-meldung");
   const d = formularDaten(e);
   if (!d) return; // Spam-Falle
-  if (!d.vorname || !d.nachname || !d.adresse || !d.ort || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.mail)
-    || !(Number(d.betrag) >= 200) || !d.bezahlung) {
-    meldung.textContent = tx("ckPruefen");
+  /* fehlende Angaben: Zeilen markieren, erste fokussieren, Liste in der Meldung */
+  const fehlt = [
+    ["vorname", !d.vorname, tx("vorname")],
+    ["nachname", !d.nachname, tx("ckNachname")],
+    ["mail", !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.mail || ""), tx("ckMailUngueltig")],
+    ["adresse", !d.adresse, tx("ckStrasse")],
+    ["ort", !d.ort, tx("ckOrt")],
+    ["betrag", !(Number(d.betrag) >= 200), tx("ckBetragAb")],
+    ["bezahlung", !d.bezahlung, tx("ckZahlung")]
+  ].filter((x) => x[1]);
+  f.querySelectorAll(".fehlt").forEach((z) => z.classList.remove("fehlt"));
+  if (fehlt.length) {
+    fehlt.forEach(([name]) => { const el = f.querySelector(`[name="${name}"]`); if (el) el.closest(".zeile").classList.add("fehlt"); });
+    meldung.classList.add("ck-fehler");
+    meldung.textContent = tx("ckFehlt") + " " + fehlt.map((x) => x[2]).join(", ");
+    const erstes = f.querySelector(`[name="${fehlt[0][0]}"]`);
+    if (erstes) erstes.focus({ preventScroll: true });
+    (erstes ? erstes.closest(".zeile") : meldung).scrollIntoView({ behavior: "smooth", block: "center" });
     return;
   }
+  meldung.classList.remove("ck-fehler");
   /* freiwilliges Häkchen: zusätzlich beim Newsletter anmelden (eigene Anfrage, Antwort egal) */
   if (d.newsletter && KONTAKT.newsletter && newsletterAnbieter() === "MailerLite") {
     const nl = new FormData();
@@ -1084,10 +1109,9 @@ function sendeClubkarte(e) {
       .then((r) => r.json())
       .then((r) => {
         if (!r || !r.ok) return status.fehler(r && r.fehler && r.fehler !== "intern" ? tx("ckPruefen") : "");
-        const dankeNr = d.bezahlung === "Bar"
-          ? tx("ckDankeBar") + (standOffen() ? " " + tx("ckStand") : "")
-          : tx("ckDankeRechnung");
-        status.fertig(r.nummer ? dankeNr.replaceAll("{nr}", r.nummer) : (KONTAKT.clubkarte_formular_danke || tx("ckDanke")));
+        if (!r.nummer) return status.fertig(KONTAKT.clubkarte_formular_danke || tx("ckDanke"));
+        status.fertig("");
+        clubkarteDanke(f, d, r.nummer);
       })
       .catch(() => status.fehler());
     return;
@@ -1097,6 +1121,27 @@ function sendeClubkarte(e) {
     email: d.mail, name: d.vorname, last_name: d.nachname,
     phone: d.telefon || "", adresse: d.adresse, ort: d.ort, betrag: d.betrag, bezahlung: d.bezahlung, nachricht: d.nachricht || ""
   }, formularSendet(f, meldung), KONTAKT.clubkarte_formular_danke || tx("ckDanke"));
+}
+
+/* Abschluss nach der Bestellung: Formular ausblenden, Danke-Kasten mit Kartennummer zeigen */
+function clubkarteDanke(f, d, nummer) {
+  const ersetze = (t) => t.replaceAll("{nr}", esc(nummer)).replaceAll("{mail}", esc(d.mail))
+    .replaceAll("{betrag}", esc(Number(d.betrag).toFixed(2)));
+  const text = d.bezahlung === "Bar"
+    ? tx("ckDankeBarText") + (standOffen() ? " " + tx("ckStand") : "")
+    : tx("ckDankeRechnungText");
+  const kasten = document.createElement("div");
+  kasten.className = "ck-danke";
+  kasten.setAttribute("role", "status");
+  kasten.innerHTML = `<p class="ck-danke-titel">${tx("ckDankeTitel")}</p>
+    <p class="ck-danke-nr">${ersetze(tx("ckDankeNummer"))}</p>
+    <p>${ersetze(text)}</p>
+    <p class="ck-danke-klein">${tx("ckDankeSpam")}</p>
+    <button type="button" class="ck-noch-eine">${tx("ckNochEine")}</button>`;
+  f.hidden = true;
+  f.parentNode.insertBefore(kasten, f);
+  kasten.querySelector(".ck-noch-eine").addEventListener("click", () => { kasten.remove(); f.hidden = false; });
+  kasten.scrollIntoView({ behavior: "smooth", block: "center" });
 }
 
 function zeigeDetail(html, titel) {
@@ -1195,7 +1240,12 @@ function oeffne(p) {
     <div class="detail-bilder">${bilder}</div>`, p.titel);
   if (mitKapitel) filterAnbinden();
   const ck = KONTAKT.clubkarte_formular && $("#ck-formular");
-  if (ck) ck.addEventListener("submit", sendeClubkarte);
+  if (ck) {
+    ck.addEventListener("submit", sendeClubkarte);
+    const weg = (e) => { const z = e.target.closest(".zeile"); if (z) z.classList.remove("fehlt"); };
+    ck.addEventListener("input", weg);
+    ck.addEventListener("change", weg);
+  }
 }
 
 /* ---------- Kapitel und Stichworte bei den Fotos ----------

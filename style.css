@@ -496,6 +496,17 @@ body.vorschau::before {
 .ck-option { display: flex; gap: 10px; align-items: baseline; cursor: pointer; }
 .nl-formular .ck-option input { width: auto; flex: none; accent-color: var(--tinte); }
 .ck-option-titel { display: block; color: var(--tinte); }
+/* Clubkarte: fehlende Angaben und Danke-Kasten */
+.nl-formular[hidden] { display: none; }
+.nl-formular .zeile.fehlt { border-bottom-color: #b3261e; }
+.nl-formular .zeile.fehlt > span:first-child { color: #b3261e; }
+.nl-meldung.ck-fehler { color: #b3261e; }
+.ck-danke { border: 1px solid var(--tinte); padding: 18px 20px; margin: 12px 0 8px; }
+.ck-danke p { margin: 0 0 10px; }
+.ck-danke-titel { font-weight: 500; }
+.ck-danke-nr { font-size: 1.5em; font-weight: 500; }
+.ck-danke-klein { color: var(--grau); font-size: 0.9em; }
+.ck-noch-eine { font: inherit; color: inherit; background: none; border: 0; border-bottom: 1px solid currentColor; padding: 0; cursor: pointer; }
 .nl-formular button {
   align-self: flex-start; margin-top: 22px; font: inherit; color: var(--tinte);
   background: none; border: 0; border-bottom: 1px solid var(--tinte); padding: 4px 0; cursor: pointer;
