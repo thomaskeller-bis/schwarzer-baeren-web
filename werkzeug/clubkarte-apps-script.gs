@@ -46,7 +46,9 @@ const DEBITOREN_ORDNER = '1_kJy078ZeH-MgkjCXcsLJJXTYyAwTtJN';   // BiS - BuHa / 
 const STAND_BIS = '2026-12-23';      // bis und mit diesem Tag: Hinweis auf den Stand an der Adväntsgass (Mail bei Bar)
 // Wo die Karte abgeholt werden kann (Mail «Karte liegt bereit»). Bis STAND_BIS gilt der Stand, danach ABHOLORT_SPAETER.
 const ABHOLORT_STAND = 'an unserem Stand an der Adväntsgass, direkt vor dem Bären an der Rheingasse 17 (bis 23. Dezember)';
-const ABHOLORT_SPAETER = 'bei uns im Bären an der Rheingasse 17. Sag uns kurz, wann du vorbeikommst';
+const ABHOLORT_SPAETER = 'bei uns';
+// Hinweis, ab wann die Karte benutzt werden kann (in allen Mails und auf der Rechnung). Nach der Eröffnung anpassen oder leeren.
+const HINWEIS_OFFEN = 'Benutzen kannst du die Karte, sobald wir im Bären offen haben, hoffentlich sehr bald Anfang 2027.';
 const ZAHLUNGSFRIST_TAGE = 30;
 
 // Zahlungsempfänger auf der QR-Rechnung
@@ -149,7 +151,7 @@ function karteBereitMail() {
 
 Deine Zahlung ist angekommen, danke!${guthaben}
 
-Deine Clubkarte Nr. ${p.nummer} liegt ab sofort bereit. Du kannst sie ${ort}. Oder wir treffen uns irgendwo für eine Übergabe, antworte einfach auf diese Mail :-)
+Deine Clubkarte Nr. ${p.nummer} liegt ab sofort bereit. Du kannst sie ${ort} abholen. Oder wir treffen uns irgendwo für eine Übergabe, antworte einfach auf diese Mail :-)${offen()}
 
 Bis bald im Bären!
 Zum Schwarzen Bären
@@ -255,13 +257,13 @@ www.zumschwarzenbaeren.ch`;
 
   if (d.bezahlung === 'Bar') {
     const stand = standOffen()
-      ? `\n\nBis zum 23. Dezember findest du uns auch an unserem Stand an der Adväntsgass, direkt vor dem Bären. Komm vorbei, bezahl bar und nimm deine Karte gleich mit. Das Guthaben laden wir innert eines Tages auf, danach kannst du die Karte im Bären benutzen.`
+      ? `\n\nBis zum 23. Dezember findest du uns auch an unserem Stand an der Adväntsgass, direkt vor dem Bären. Komm vorbei, bezahl bar und nimm deine Karte gleich mit. Das Guthaben laden wir innert eines Tages auf.`
       : '';
     const text = `Hallo ${d.vorname}
 
 Danke für deine Bestellung! Deine Clubkarte hat die Nr. ${nummer}, mit einem Guthaben von CHF ${betrag}.
 
-Wo und wann passt es dir für die Übergabe? Antworte einfach auf diese Mail.${stand}
+Wo und wann passt es dir für die Übergabe? Antworte einfach auf diese Mail.${stand}${offen()}
 
 ${gruss}`;
     GmailApp.sendEmail(d.mail, `Deine Clubkarte Nr. ${nummer} – wo treffen wir uns?`, text, opt);
@@ -277,12 +279,17 @@ Danke für deine Bestellung! Deine Clubkarte hat die Nr. ${nummer}.
 
 Im Anhang findest du die QR-Rechnung über CHF ${betrag}. Am einfachsten scannst du den QR-Code mit deiner Bank-App.
 
-Sobald deine Zahlung da ist, laden wir dein Guthaben auf die Karte und melden uns nochmals, wenn sie zum Abholen bereitliegt. Du kannst sie dann bei uns abholen, oder wir treffen uns irgendwo für eine Übergabe :-)
+Sobald deine Zahlung da ist, laden wir dein Guthaben auf die Karte und melden uns nochmals, wenn sie zum Abholen bereitliegt. Du kannst sie dann bei uns abholen, oder wir treffen uns irgendwo für eine Übergabe :-)${offen()}
 
 ${gruss}`;
   opt.attachments = [pdf];
   GmailApp.sendEmail(d.mail, `Deine Clubkarte Nr. ${nummer} – Zum Schwarzen Bären`, text, opt);
   return { datei };
+}
+
+/* Satz «Benutzen kannst du die Karte, sobald …» als eigener Absatz (leer = nichts) */
+function offen() {
+  return HINWEIS_OFFEN ? '\n\n' + HINWEIS_OFFEN : '';
 }
 
 function standOffen() {
@@ -346,6 +353,7 @@ function rechnungPdf(d, nummer) {
   <div style="margin-top:5mm; font-size:13pt; font-weight:bold;">Deine Clubkarte Nr. ${nummer}</div>
   <p style="margin:6mm 0 0 0;">Hallo ${h(d.vorname)}</p>
   <p style="margin:3mm 0 0 0;">Danke für deine Bestellung. Sobald deine Zahlung eingegangen ist, laden wir dein Guthaben auf die Karte und melden uns nochmals, wenn sie zum Abholen bereitliegt. Du kannst sie dann bei uns abholen, oder wir treffen uns irgendwo für eine Übergabe :-)</p>
+  ${HINWEIS_OFFEN ? `<p style="margin:3mm 0 0 0;">${h(HINWEIS_OFFEN)}</p>` : ''}
   <table style="width:100%; margin-top:6mm; border-collapse:collapse; font-size:10pt;">
     <tr><td style="padding:1.5mm 0; border-bottom:0.3mm solid #999;">Clubkarte Nr. ${nummer}, Guthaben</td>
         <td style="padding:1.5mm 0; border-bottom:0.3mm solid #999; text-align:right;">CHF ${betrag}</td></tr>
