@@ -28,6 +28,9 @@
  * Karte liegt bereit (nach Zahlungseingang): in der Tabelle die Zeile(n) markieren →
  *   Menü «Clubkarte» → «Mail: Karte liegt bereit». Nach einer Rückfrage geht die Mail raus,
  *   das Datum steht danach in der Spalte «Mail Karte bereit». (Menü erscheint nach dem Neuladen der Tabelle.)
+ * Karte übergeben: Zeile(n) markieren → «Clubkarte» → «Karte übergeben (heute)» → Datum in «Übergeben am».
+ * Farben: «Clubkarte» → «Tabelle einrichten» (einmal): Kopfzeile fixiert, Zeilen gelb sobald die Mail
+ *   «Karte liegt bereit» draussen ist, grün sobald «Übergeben am» ausgefüllt ist (auch bei Eintrag von Hand).
  *
  * Testen ohne Bestellung: im Editor oben die Funktion «testRechnung» wählen → «Ausführen».
  * Sie schickt eine Muster-Rechnung (Anna Muster, Nr. 999) an dein eigenes Postfach
@@ -63,7 +66,7 @@ const SP = {
   nummer: 'Kartennummer', name: 'Name', vorname: 'Vorname', mail: 'Mailadresse', telefon: 'Telefonnummer',
   adresse: 'Adresse', ort: 'PLZ/Ort', betrag: 'Betrag (CHF)', anzahl: 'Anzahl Karten/Personen',
   notiz: 'Notiz', quelle: 'Quelle', datum: 'Bestellt am', newsletter: 'Newsletter', bezahlung: 'Bezahlung',
-  mailStatus: 'Mail an Gast', rechnung: 'Rechnung (PDF)', bereit: 'Mail Karte bereit'
+  mailStatus: 'Mail an Gast', rechnung: 'Rechnung (PDF)', bereit: 'Mail Karte bereit', uebergeben: 'Übergeben am'
 };
 
 function doPost(e) {
@@ -117,7 +120,61 @@ function doPost(e) {
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('Clubkarte')
     .addItem('Mail: Karte liegt bereit', 'karteBereitMail')
+    .addItem('Karte übergeben (heute)', 'karteUebergeben')
+    .addSeparator()
+    .addItem('Tabelle einrichten (Farben, Kopfzeile)', 'tabelleEinrichten')
     .addToUi();
+}
+
+/* markierte Zeilen der Tabelle (nur unterhalb der Kopfzeile) */
+function markierteZeilen(blatt, kopfZeile) {
+  const zeilen = [];
+  blatt.getActiveRangeList().getRanges().forEach((r) => {
+    for (let z = r.getRow(); z < r.getRow() + r.getNumRows(); z++) if (z > kopfZeile && zeilen.indexOf(z) < 0) zeilen.push(z);
+  });
+  return zeilen;
+}
+
+/* Datum der Übergabe eintragen → Zeile wird grün */
+function karteUebergeben() {
+  const ui = SpreadsheetApp.getUi();
+  const blatt = SpreadsheetApp.getActiveSheet();
+  const kopf = kopfzeile(blatt);
+  const spalten = spaltenSicherstellen(blatt, kopf);
+  const liste = markierteZeilen(blatt, kopf.zeile).filter((z) => blatt.getRange(z, spalten[SP.nummer]).getValue() !== '');
+  if (!liste.length) { ui.alert('Bitte zuerst die Zeile(n) mit Kartennummer markieren.'); return; }
+  const namen = liste.map((z) => `Nr. ${blatt.getRange(z, spalten[SP.nummer]).getValue()} – ${blatt.getRange(z, spalten[SP.vorname]).getValue()} ${blatt.getRange(z, spalten[SP.name]).getValue()}`);
+  if (ui.alert('Clubkarte', 'Als heute übergeben eintragen?\n\n' + namen.join('\n'), ui.ButtonSet.YES_NO) !== ui.Button.YES) return;
+  const heute = Utilities.formatDate(new Date(), 'Europe/Zurich', 'dd.MM.yyyy');
+  liste.forEach((z) => blatt.getRange(z, spalten[SP.uebergeben]).setValue(heute));
+}
+
+/* Einmal ausführen: Kopfzeile gestalten und fixieren, Farben als bedingte Formatierung */
+function tabelleEinrichten() {
+  const blatt = SpreadsheetApp.getActiveSheet();
+  const kopf = kopfzeile(blatt);
+  const spalten = spaltenSicherstellen(blatt, kopf);
+  const breite = blatt.getLastColumn();
+  blatt.setFrozenRows(kopf.zeile);
+  blatt.getRange(kopf.zeile, 1, 1, breite).setFontWeight('bold').setBackground('#eeeeee').setWrap(true).setVerticalAlignment('bottom');
+  [SP.bezahlung, SP.mailStatus, SP.rechnung, SP.bereit, SP.uebergeben, SP.datum].forEach((k) => blatt.setColumnWidth(spalten[k], 150));
+  const erste = kopf.zeile + 1;
+  const bereich = blatt.getRange(erste, 1, blatt.getMaxRows() - kopf.zeile, breite);
+  const sp = (k) => blatt.getRange(erste, spalten[k]).getA1Notation().replace(/\d+$/, '');   // Spaltenbuchstabe
+  const gruen = `=LEN($${sp(SP.uebergeben)}${erste})>0`;
+  const gelb = `=LEN($${sp(SP.bereit)}${erste})>0`;
+  const eigene = [gruen, gelb];
+  const regeln = blatt.getConditionalFormatRules().filter((r) => {
+    const b = r.getBooleanCondition();
+    const f = b && b.getCriteriaValues && b.getCriteriaValues()[0];
+    return eigene.indexOf(f) < 0;                     // eigene alte Regeln ersetzen, fremde behalten
+  });
+  regeln.unshift(
+    SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied(gruen).setBackground('#d9ead3').setRanges([bereich]).build(),
+    SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied(gelb).setBackground('#fff2cc').setRanges([bereich]).build()
+  );
+  blatt.setConditionalFormatRules(regeln);
+  SpreadsheetApp.getUi().alert('Tabelle eingerichtet: gelb = Mail «Karte liegt bereit» gesendet, grün = übergeben.');
 }
 
 /* Mail «Deine Karte liegt bereit» an alle markierten Zeilen (nach Rückfrage), Datum in «Mail Karte bereit» */
@@ -126,10 +183,7 @@ function karteBereitMail() {
   const blatt = SpreadsheetApp.getActiveSheet();
   const kopf = kopfzeile(blatt);
   const spalten = spaltenSicherstellen(blatt, kopf);
-  const zeilen = [];
-  blatt.getActiveRangeList().getRanges().forEach((r) => {
-    for (let z = r.getRow(); z < r.getRow() + r.getNumRows(); z++) if (z > kopf.zeile && zeilen.indexOf(z) < 0) zeilen.push(z);
-  });
+  const zeilen = markierteZeilen(blatt, kopf.zeile);
   const wert = (z, k) => blatt.getRange(z, spalten[k]).getValue();
   const liste = zeilen.map((z) => ({
     z, nummer: wert(z, SP.nummer), vorname: String(wert(z, SP.vorname)).trim(), mail: String(wert(z, SP.mail)).trim(),
