@@ -25,6 +25,10 @@
  *   Absender ist info@zumschwarzenbaeren.ch («Senden als» muss im Gmail dieses Kontos eingerichtet sein).
  *   Ergebnis in den Spalten «Mail an Gast» und «Rechnung (PDF)».
  *
+ * Karte liegt bereit (nach Zahlungseingang): in der Tabelle die Zeile(n) markieren →
+ *   Menü «Clubkarte» → «Mail: Karte liegt bereit». Nach einer Rückfrage geht die Mail raus,
+ *   das Datum steht danach in der Spalte «Mail Karte bereit». (Menü erscheint nach dem Neuladen der Tabelle.)
+ *
  * Testen ohne Bestellung: im Editor oben die Funktion «testRechnung» wählen → «Ausführen».
  * Sie schickt eine Muster-Rechnung (Anna Muster, Nr. 999) an dein eigenes Postfach
  * und legt nichts ab. Beim ersten Mal fragt Google nach den neuen Berechtigungen (Gmail, Drive).
@@ -40,6 +44,9 @@ const ABSENDER_NAME = 'Zum Schwarzen Bären';
 const KOPIE_AN = '';                 // z.B. 'info@zumschwarzenbaeren.ch' = Blindkopie jeder Mail; leer = keine
 const DEBITOREN_ORDNER = '1_kJy078ZeH-MgkjCXcsLJJXTYyAwTtJN';   // BiS - BuHa / 00_Debitoren
 const STAND_BIS = '2026-12-23';      // bis und mit diesem Tag: Hinweis auf den Stand an der Adväntsgass (Mail bei Bar)
+// Wo die Karte abgeholt werden kann (Mail «Karte liegt bereit»). Bis STAND_BIS gilt der Stand, danach ABHOLORT_SPAETER.
+const ABHOLORT_STAND = 'an unserem Stand an der Adväntsgass, direkt vor dem Bären an der Rheingasse 17 (bis 23. Dezember)';
+const ABHOLORT_SPAETER = 'bei uns im Bären an der Rheingasse 17. Sag uns kurz, wann du vorbeikommst';
 const ZAHLUNGSFRIST_TAGE = 30;
 
 // Zahlungsempfänger auf der QR-Rechnung
@@ -54,7 +61,7 @@ const SP = {
   nummer: 'Kartennummer', name: 'Name', vorname: 'Vorname', mail: 'Mailadresse', telefon: 'Telefonnummer',
   adresse: 'Adresse', ort: 'PLZ/Ort', betrag: 'Betrag (CHF)', anzahl: 'Anzahl Karten/Personen',
   notiz: 'Notiz', quelle: 'Quelle', datum: 'Bestellt am', newsletter: 'Newsletter', bezahlung: 'Bezahlung',
-  mailStatus: 'Mail an Gast', rechnung: 'Rechnung (PDF)'
+  mailStatus: 'Mail an Gast', rechnung: 'Rechnung (PDF)', bereit: 'Mail Karte bereit'
 };
 
 function doPost(e) {
@@ -102,6 +109,61 @@ function doPost(e) {
     }
   }
   return antwort({ ok: true, nummer: neu.nummer });
+}
+
+/* Menü «Clubkarte» in der Tabelle */
+function onOpen() {
+  SpreadsheetApp.getUi().createMenu('Clubkarte')
+    .addItem('Mail: Karte liegt bereit', 'karteBereitMail')
+    .addToUi();
+}
+
+/* Mail «Deine Karte liegt bereit» an alle markierten Zeilen (nach Rückfrage), Datum in «Mail Karte bereit» */
+function karteBereitMail() {
+  const ui = SpreadsheetApp.getUi();
+  const blatt = SpreadsheetApp.getActiveSheet();
+  const kopf = kopfzeile(blatt);
+  const spalten = spaltenSicherstellen(blatt, kopf);
+  const zeilen = [];
+  blatt.getActiveRangeList().getRanges().forEach((r) => {
+    for (let z = r.getRow(); z < r.getRow() + r.getNumRows(); z++) if (z > kopf.zeile && zeilen.indexOf(z) < 0) zeilen.push(z);
+  });
+  const wert = (z, k) => blatt.getRange(z, spalten[k]).getValue();
+  const liste = zeilen.map((z) => ({
+    z, nummer: wert(z, SP.nummer), vorname: String(wert(z, SP.vorname)).trim(), mail: String(wert(z, SP.mail)).trim(),
+    betrag: Number(wert(z, SP.betrag)) || 0, schon: wert(z, SP.bereit)
+  })).filter((p) => p.mail && p.nummer);
+  if (!liste.length) { ui.alert('Bitte zuerst die Zeile(n) mit Kartennummer und Mailadresse markieren.'); return; }
+  const schon = liste.filter((p) => p.schon);
+  const frage = 'Mail «Deine Clubkarte liegt bereit» senden an:\n\n' +
+    liste.map((p) => `Nr. ${p.nummer} – ${p.vorname} (${p.mail})${p.schon ? '  ⚠ schon gesendet' : ''}`).join('\n') +
+    (schon.length ? '\n\nAchtung: Bei ' + schon.length + ' Zeile(n) ging diese Mail schon raus.' : '');
+  if (ui.alert('Clubkarte', frage, ui.ButtonSet.YES_NO) !== ui.Button.YES) return;
+  const opt = { from: ABSENDER, name: ABSENDER_NAME, replyTo: ABSENDER };
+  if (KOPIE_AN) opt.bcc = KOPIE_AN;
+  const ort = standOffen() ? ABHOLORT_STAND : ABHOLORT_SPAETER;
+  let ok = 0;
+  liste.forEach((p) => {
+    const guthaben = p.betrag ? ` Dein Guthaben von CHF ${p.betrag.toFixed(2)} ist auf der Karte.` : '';
+    const text = `Hallo ${p.vorname}
+
+Deine Zahlung ist angekommen, danke!${guthaben}
+
+Deine Clubkarte Nr. ${p.nummer} liegt ab sofort bereit. Du kannst sie ${ort}. Oder wir treffen uns irgendwo für eine Übergabe, antworte einfach auf diese Mail :-)
+
+Bis bald im Bären!
+Zum Schwarzen Bären
+Rheingasse 17, 4058 Basel
+www.zumschwarzenbaeren.ch`;
+    try {
+      GmailApp.sendEmail(p.mail, `Deine Clubkarte Nr. ${p.nummer} liegt bereit`, text, opt);
+      blatt.getRange(p.z, spalten[SP.bereit]).setValue('gesendet ' + Utilities.formatDate(new Date(), 'Europe/Zurich', 'dd.MM.yyyy HH:mm'));
+      ok++;
+    } catch (err) {
+      blatt.getRange(p.z, spalten[SP.bereit]).setValue('FEHLER: ' + String(err && err.message || err).slice(0, 200));
+    }
+  });
+  ui.alert(`${ok} von ${liste.length} Mail(s) gesendet.`);
 }
 
 /* Test im Browser: die /exec-Adresse öffnen → «Clubkarte bereit» */
@@ -215,7 +277,7 @@ Danke für deine Bestellung! Deine Clubkarte hat die Nr. ${nummer}.
 
 Im Anhang findest du die QR-Rechnung über CHF ${betrag}. Am einfachsten scannst du den QR-Code mit deiner Bank-App.
 
-Sobald deine Zahlung da ist, laden wir dein Guthaben auf die Karte. Du kannst sie dann im Bären abholen, oder wir treffen uns irgendwo für eine Übergabe :-)
+Sobald deine Zahlung da ist, laden wir dein Guthaben auf die Karte und melden uns nochmals, wenn sie zum Abholen bereitliegt. Du kannst sie dann bei uns abholen, oder wir treffen uns irgendwo für eine Übergabe :-)
 
 ${gruss}`;
   opt.attachments = [pdf];
@@ -283,7 +345,7 @@ function rechnungPdf(d, nummer) {
   <div style="margin-top:14mm; font-size:9pt;">Basel, ${datum}</div>
   <div style="margin-top:5mm; font-size:13pt; font-weight:bold;">Deine Clubkarte Nr. ${nummer}</div>
   <p style="margin:6mm 0 0 0;">Hallo ${h(d.vorname)}</p>
-  <p style="margin:3mm 0 0 0;">Danke für deine Bestellung. Sobald deine Zahlung eingegangen ist, laden wir dein Guthaben auf die Karte. Du kannst sie danach im Bären abholen, oder wir treffen uns irgendwo für eine Übergabe :-)</p>
+  <p style="margin:3mm 0 0 0;">Danke für deine Bestellung. Sobald deine Zahlung eingegangen ist, laden wir dein Guthaben auf die Karte und melden uns nochmals, wenn sie zum Abholen bereitliegt. Du kannst sie dann bei uns abholen, oder wir treffen uns irgendwo für eine Übergabe :-)</p>
   <table style="width:100%; margin-top:6mm; border-collapse:collapse; font-size:10pt;">
     <tr><td style="padding:1.5mm 0; border-bottom:0.3mm solid #999;">Clubkarte Nr. ${nummer}, Guthaben</td>
         <td style="padding:1.5mm 0; border-bottom:0.3mm solid #999; text-align:right;">CHF ${betrag}</td></tr>
