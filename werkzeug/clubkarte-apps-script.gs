@@ -200,10 +200,10 @@ function karteBereitMail() {
   const ort = standOffen() ? ABHOLORT_STAND : ABHOLORT_SPAETER;
   let ok = 0;
   liste.forEach((p) => {
-    const guthaben = p.betrag ? ` Dein Guthaben von CHF ${p.betrag.toFixed(2)} ist auf der Karte.` : '';
+    const guthaben = p.betrag ? `, dein Guthaben von CHF ${p.betrag.toFixed(2)} ist auf der Karte` : '';
     const text = `Hallo ${p.vorname}
 
-Deine Zahlung ist angekommen, danke!${guthaben}
+Deine Zahlung ist angekommen${guthaben}. Vielen Dank für deine grosszügige Unterstützung, das hilft uns sehr. Wir freuen uns jetzt schon auf die Zeit, wenn im Bären wieder Leben einkehrt.
 
 Deine Clubkarte Nr. ${p.nummer} liegt ab sofort bereit. Du kannst sie ${ort} abholen. Oder wir treffen uns irgendwo für eine Übergabe, antworte einfach auf diese Mail :-)${offen()}
 
