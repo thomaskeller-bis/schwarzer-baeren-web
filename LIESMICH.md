@@ -47,6 +47,22 @@ bilder/               Fotos, ein Ordner pro Projekt
   Ausschalten, sobald die Seite öffentlich sein soll.
   Die künftige öffentliche Seite (ohne Entwürfe) sieht man vorher unter `?ansicht`.
 
+## Clubkarte bestellen (MailerLite)
+
+Auf der Projektseite «Clubkarte» gibt es ein Bestellformular. Es schickt die Angaben an MailerLite,
+wie das Newsletter-Formular. Bezahlung und Übergabe der Karte klären wir danach persönlich.
+
+1. In MailerLite unter Subscribers → Fields diese eigenen Felder anlegen (Schlüssel genau so):
+   `adresse` (Text), `ort` (Text), `betrag` (Zahl), `nachricht` (Text).
+   Vorname, Nachname und E-Mail sind die Standardfelder `name`, `last_name`, `email`.
+2. Ein eigenes Formular (z.B. «Clubkarte») mit einer eigenen Gruppe anlegen, damit die Bestellungen
+   nicht im Newsletter landen. Die Formular-Adresse (…/jsonp/…/forms/…/subscribe) im Admin unter
+   Kontakt bei «Clubkarte-Bestellformular» eintragen.
+3. Unter `?vorschau` erscheint das Formular immer (ohne Adresse mit dem Hinweis «Noch nicht verbunden»,
+   mit Adresse kann man es dort schon ausprobieren).
+4. Öffentlich wird es erst mit eingetragener Adresse UND dem Häkchen «Clubkarte-Bestellformular öffentlich
+   zeigen» (`clubkarte_formular_zeigen`). Der Satz im Datenschutz erscheint gleichzeitig.
+
 ## Lokal anschauen
 
 Wegen der JSON-Dateien funktioniert Doppelklick auf `index.html` nicht mehr.

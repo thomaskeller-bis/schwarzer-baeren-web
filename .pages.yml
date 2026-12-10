@@ -275,6 +275,30 @@ content:
       - name: newsletter_bild
         label: Newsletter-Seite – Bild rechts (optional)
         type: image
+      - name: clubkarte_formular
+        label: Clubkarte-Bestellformular – Formular-Adresse von MailerLite (…/jsonp/…/forms/…/subscribe). Leer = kein Formular auf der Clubkarte-Seite. Eigene Felder bei MailerLite – adresse, ort, betrag, nachricht (siehe LIESMICH.md).
+        type: string
+      - name: clubkarte_formular_zeigen
+        label: Clubkarte-Bestellformular öffentlich zeigen (nur zusammen mit der Formular-Adresse; aus = nur in der Vorschau ?vorschau). Schaltet auch den Satz im Datenschutz.
+        type: boolean
+      - name: clubkarte_formular_titel
+        label: Clubkarte-Formular – Titel (leer = «Clubkarte bestellen»)
+        type: string
+      - name: clubkarte_formular_titel_en
+        label: ↳ English (leer = deutscher Text)
+        type: string
+      - name: clubkarte_formular_text
+        label: Clubkarte-Formular – Text über dem Formular (Leerzeile = neuer Absatz)
+        type: text
+      - name: clubkarte_formular_text_en
+        label: ↳ English (leer = deutscher Text)
+        type: text
+      - name: clubkarte_formular_danke
+        label: Clubkarte-Formular – Text nach dem Absenden (leer = «Danke! Wir melden uns bei dir wegen der Bezahlung und der Übergabe der Karte.»)
+        type: text
+      - name: clubkarte_formular_danke_en
+        label: ↳ English (leer = deutscher Text)
+        type: text
       - name: englisch_zeigen
         label: Englische Version öffentlich zeigen (Schalter EN/DE oben rechts; aus = nur in der Vorschau ?vorschau). Die englischen Texte stehen jeweils im Feld «↳ English» unter dem deutschen.
         type: boolean

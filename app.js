@@ -123,6 +123,18 @@ const TEXTE = {
   fehler: ["Das hat leider nicht geklappt. Versuch es später nochmals oder schreib uns.", "Sorry, that didn't work. Please try again later or write to us."],
   schonDa: ["Diese Adresse ist schon angemeldet.", "This address is already subscribed."],
   anbieter: ["unserem Newsletter-Anbieter", "our newsletter provider"],
+  ckTitel: ["Clubkarte bestellen", "Order a club card"],
+  ckText: ["Trag dich hier ein, und sag uns, wie viel du aufladen möchtest.", "Sign up here and tell us how much credit you would like to load."],
+  ckNachname: ["Nachname", "Last name"],
+  ckStrasse: ["Strasse", "Street"],
+  ckOrt: ["PLZ/Ort", "Postcode/town"],
+  ckBetrag: ["Betrag CHF", "Amount CHF"],
+  ckNachricht: ["Nachricht", "Message"],
+  ckFreiwillig: ["freiwillig", "optional"],
+  ckKnopf: ["Clubkarte bestellen", "Order club card"],
+  ckPruefen: ["Bitte Vorname, Nachname, eine gültige E-Mail-Adresse, Adresse und einen Betrag ab CHF 200 angeben.", "Please enter your first and last name, a valid email address, your address and an amount of CHF 200 or more."],
+  ckDanke: ["Danke! Wir melden uns bei dir wegen der Bezahlung und der Übergabe der Karte.", "Thank you! We will get in touch about payment and handing over the card."],
+  ckKlein: ["Deine Angaben brauchen wir nur für die Clubkarte. Mehr dazu unter", "We only use your details for the club card. More under"],
   bald: ["Wir sind bald online.", "We will be online soon."],
   zurTag: ["Zur Tag-Version", "Switch to day version"],
   zurNacht: ["Zur Nacht-Version", "Switch to night version"]
@@ -825,9 +837,10 @@ function oeffneImpressum() {
       </div>
       <div class="liste"><h2 class="mono">Datenschutz</h2>
         <p>Verantwortlich ist die Bär im Schafspelz GmbH, Adresse oben.</p>
-        <p>Wir sammeln über diese Seite keine Daten über euch, ausser ihr meldet euch für den Newsletter an. Es gibt keine Cookies und kein Tracking. Die Schriften liegen auf unserem eigenen Server.</p>
+        <p>Wir sammeln über diese Seite keine Daten über euch, ausser ihr meldet euch für den Newsletter an${clubkarteDatenschutz() ? " oder bestellt eine Clubkarte" : ""}. Es gibt keine Cookies und kein Tracking. Die Schriften liegen auf unserem eigenen Server.</p>
         <p>Musik und Filme: Auf einigen Projektseiten gibt es Musik von Spotify und Filme von YouTube. Diese Player laden erst, wenn ihr auf den Play-Knopf klickt. Erst dann werden Daten (zum Beispiel eure IP-Adresse) an Spotify oder YouTube (Google) übertragen, und diese können Cookies setzen. Es gelten die Datenschutzbestimmungen von <a href="https://www.spotify.com/ch-de/legal/privacy-policy/" target="_blank" rel="noopener">Spotify</a> und <a href="https://policies.google.com/privacy?hl=de" target="_blank" rel="noopener">Google</a>.</p>
         ${KONTAKT.newsletter ? `<p>Newsletter: Wenn ihr euch anmeldet, speichern wir Vorname, Name und E-Mail-Adresse bei ${esc(newsletterAnbieter())}, nur um euch den Newsletter zu schicken.${newsletterAnbieter() === "MailerLite" ? " MailerLite speichert die Daten in der EU." : ""} Abmelden könnt ihr euch jederzeit über den Link in jedem Newsletter, dann löschen wir eure Angaben.</p>` : ""}
+        ${clubkarteDatenschutz() ? `<p>Clubkarte: Wenn ihr eine Clubkarte bestellt, speichern wir Name, Adresse, E-Mail-Adresse und Betrag bei ${esc(clubkarteDatenschutz())}${clubkarteDatenschutz() === "MailerLite" ? " (in der EU)" : ""}, nur um die Karte abzuwickeln.</p>` : ""}
         <p>Die Seite wird bei Vercel Inc. gehostet. Beim Aufruf speichert Vercel technisch notwendige Angaben wie IP-Adresse und Zeitpunkt, um die Seite auszuliefern und vor Missbrauch zu schützen.</p>
         <p>Wenn ihr uns eine Mail schreibt, verwenden wir eure Angaben nur, um zu antworten. Unsere Mails laufen über Google Workspace.</p>
         <p>Fragen dazu: <a href="mailto:info@baerimschafspelz.ch">info@baerimschafspelz.ch</a></p>
@@ -850,9 +863,10 @@ function oeffneImpressumEn() {
       </div>
       <div class="liste"><h2 class="mono">Privacy</h2>
         <p>The controller is Bär im Schafspelz GmbH, address above.</p>
-        <p>We do not collect any data about you through this site unless you sign up for the newsletter. There are no cookies and no tracking. The fonts are hosted on our own server.</p>
+        <p>We do not collect any data about you through this site unless you sign up for the newsletter${clubkarteDatenschutz() ? " or order a club card" : ""}. There are no cookies and no tracking. The fonts are hosted on our own server.</p>
         <p>Music and films: some project pages include music from Spotify and films from YouTube. These players only load when you click the play button. Only then is data (for example your IP address) sent to Spotify or YouTube (Google), and they may set cookies. The privacy policies of <a href="https://www.spotify.com/ch-en/legal/privacy-policy/" target="_blank" rel="noopener">Spotify</a> and <a href="https://policies.google.com/privacy?hl=en" target="_blank" rel="noopener">Google</a> apply.</p>
         ${KONTAKT.newsletter ? `<p>Newsletter: when you sign up, we store your first name, last name and email address with ${esc(newsletterAnbieter())}, solely to send you the newsletter.${newsletterAnbieter() === "MailerLite" ? " MailerLite stores the data in the EU." : ""} You can unsubscribe at any time via the link in every newsletter; we then delete your details.</p>` : ""}
+        ${clubkarteDatenschutz() ? `<p>Club card: when you order a club card, we store your name, address, email address and amount with ${esc(clubkarteDatenschutz())}${clubkarteDatenschutz() === "MailerLite" ? " (in the EU)" : ""}, solely to handle the card.</p>` : ""}
         <p>The site is hosted by Vercel Inc. When you visit, Vercel stores technically necessary information such as IP address and time in order to deliver the site and protect it from abuse.</p>
         <p>If you send us an email, we only use your details to reply. Our email runs on Google Workspace.</p>
         <p>Questions: <a href="mailto:info@baerimschafspelz.ch">info@baerimschafspelz.ch</a></p>
@@ -863,8 +877,8 @@ function oeffneImpressumEn() {
 /* ---------- Newsletter ----------
    Im Admin unter Kontakt die Formular-Adresse des Anbieters eintragen (Mailchimp oder MailerLite).
    Leer = kein Newsletter-Link (ausser in der Vorschau). Ein Willkommensmail verschickt der Anbieter (Automation). */
-function newsletterAnbieter() {
-  const u = String(KONTAKT.newsletter || "");
+function newsletterAnbieter(adresse = KONTAKT.newsletter) {
+  const u = String(adresse || "");
   if (/list-manage\.com/.test(u)) return "Mailchimp";
   if (/mailerlite\.com/.test(u)) return "MailerLite";
   return u ? tx("anbieter") : "";
@@ -897,56 +911,118 @@ function oeffneNewsletter() {
   if (bereit) $("#nl-formular").addEventListener("submit", sendeNewsletter);
 }
 
-function sendeNewsletter(e) {
+/* gemeinsam für Newsletter und Clubkarte: Felder lesen (getrimmt), Spam-Falle ausgefüllt = null */
+function formularDaten(e) {
   e.preventDefault();
-  const f = e.target, meldung = $("#nl-meldung"), knopf = f.querySelector("button");
-  const d = Object.fromEntries(new FormData(f));
-  if (d.website) return; // Spam-Falle
-  if (!d.vorname.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.mail.trim())) {
+  const d = Object.fromEntries([...new FormData(e.target)].map(([k, v]) => [k, String(v).trim()]));
+  return d.website ? null : d;
+}
+/* Knopf sperren, «sendet …» zeigen; fertig/fehler setzen die Meldung und geben den Knopf frei */
+function formularSendet(f, meldung) {
+  const knopf = f.querySelector("button");
+  knopf.disabled = true;
+  meldung.textContent = tx("sendet");
+  return {
+    fertig: (text) => { f.reset(); meldung.textContent = text; knopf.disabled = false; },
+    fehler: (text) => { meldung.textContent = text || tx("fehler"); knopf.disabled = false; }
+  };
+}
+/* MailerLite und andere: Formular direkt an den Anbieter schicken (Antwort nicht lesbar, no-cors) */
+function sendeMailerLite(url, felder, status, danke) {
+  const fd = new FormData();
+  for (const [k, v] of Object.entries(felder)) fd.append(`fields[${k}]`, v);
+  fd.append("ml-submit", "1");
+  fd.append("anticsrf", "true");
+  fetch(url, { method: "POST", body: fd, mode: "no-cors" }).then(() => status.fertig(danke), () => status.fehler());
+}
+
+function sendeNewsletter(e) {
+  const f = e.target, meldung = $("#nl-meldung");
+  const d = formularDaten(e);
+  if (!d) return; // Spam-Falle
+  if (!d.vorname || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.mail)) {
     meldung.textContent = tx("pruefen");
     return;
   }
-  knopf.disabled = true;
-  meldung.textContent = tx("sendet");
-  const fertig = () => {
-    f.reset();
-    meldung.textContent = EN
-      ? `Thank you, you are subscribed with ${d.mail.trim()}. A short welcome email is on its way. If it doesn't arrive, check your spam folder or check the address and sign up again.`
-      : `Danke, du bist angemeldet mit ${d.mail.trim()}. Gleich kommt ein kurzes Willkommensmail. Falls nicht: Schau im Spam nach oder prüf die Adresse und melde dich nochmals an.`;
-    knopf.disabled = false;
-  };
-  const fehler = (text) => {
-    meldung.textContent = text || tx("fehler");
-    knopf.disabled = false;
-  };
+  const status = formularSendet(f, meldung);
+  const danke = EN
+    ? `Thank you, you are subscribed with ${d.mail}. A short welcome email is on its way. If it doesn't arrive, check your spam folder or check the address and sign up again.`
+    : `Danke, du bist angemeldet mit ${d.mail}. Gleich kommt ein kurzes Willkommensmail. Falls nicht: Schau im Spam nach oder prüf die Adresse und melde dich nochmals an.`;
   const url = String(KONTAKT.newsletter);
 
   if (newsletterAnbieter() === "Mailchimp") {
     /* Mailchimp: Antwort per JSONP, damit man auf der Seite bleibt */
     const cb = "nl" + Date.now();
-    const q = new URLSearchParams({ EMAIL: d.mail.trim(), FNAME: d.vorname.trim(), LNAME: (d.name || "").trim() });
+    const q = new URLSearchParams({ EMAIL: d.mail, FNAME: d.vorname, LNAME: d.name || "" });
     const s = document.createElement("script");
     window[cb] = (r) => {
       delete window[cb]; s.remove();
-      if (r && r.result === "success") return fertig();
+      if (r && r.result === "success") return status.fertig(danke);
       const msg = String((r && r.msg) || "");
-      if (/already subscribed|bereits/i.test(msg)) return fehler(tx("schonDa"));
-      fehler();
+      if (/already subscribed|bereits/i.test(msg)) return status.fehler(tx("schonDa"));
+      status.fehler();
     };
     s.src = url.replace("/post?", "/post-json?") + "&" + q + "&c=" + cb;
-    s.onerror = () => fehler();
+    s.onerror = () => status.fehler();
     document.body.appendChild(s);
     return;
   }
 
-  /* MailerLite und andere: Formular direkt an den Anbieter schicken */
-  const fd = new FormData();
-  fd.append("fields[email]", d.mail.trim());
-  fd.append("fields[name]", d.vorname.trim());
-  fd.append("fields[last_name]", (d.name || "").trim());
-  fd.append("ml-submit", "1");
-  fd.append("anticsrf", "true");
-  fetch(url, { method: "POST", body: fd, mode: "no-cors" }).then(fertig, () => fehler());
+  sendeMailerLite(url, { email: d.mail, name: d.vorname, last_name: d.name || "" }, status, danke);
+}
+
+/* ---------- Clubkarte: Bestellformular auf der Projektseite (id «clubkarte») ----------
+   Im Admin unter Kontakt die MailerLite-Formular-Adresse eintragen (Feld clubkarte_formular).
+   Öffentlich erst mit Adresse UND Schalter clubkarte_formular_zeigen; in der Vorschau immer
+   (ohne Adresse mit Hinweis). Felder bei MailerLite: siehe LIESMICH.md.
+   Bezahlung und Übergabe klären wir danach persönlich. */
+function clubkarteOeffentlich() {
+  return !!(KONTAKT.clubkarte_formular && KONTAKT.clubkarte_formular_zeigen);
+}
+function clubkarteHtml() {
+  const bereit = !!KONTAKT.clubkarte_formular;
+  if (!(clubkarteOeffentlich() || VORSCHAU || ANSICHT)) return "";
+  const K = KONTAKT;
+  return `
+      <div class="liste clubkarte-bestellen">
+        <h2 class="mono">${esc(K.clubkarte_formular_titel || tx("ckTitel"))}</h2>
+        ${absaetze(K.clubkarte_formular_text || tx("ckText"))}
+        <form class="nl-formular" id="ck-formular" novalidate>
+          <label class="zeile"><span>${tx("vorname")}</span><input name="vorname" autocomplete="given-name" required></label>
+          <label class="zeile"><span>${tx("ckNachname")}</span><input name="nachname" autocomplete="family-name" required></label>
+          <label class="zeile"><span>${tx("mail")}</span><input name="mail" type="email" autocomplete="email" required></label>
+          <label class="zeile"><span>${tx("ckStrasse")}</span><input name="adresse" autocomplete="street-address" required></label>
+          <label class="zeile"><span>${tx("ckOrt")}</span><input name="ort" autocomplete="address-level2" required></label>
+          <label class="zeile"><span>${tx("ckBetrag")}</span><input name="betrag" type="number" inputmode="numeric" min="200" step="10" placeholder="200" required></label>
+          <label class="zeile"><span>${tx("ckNachricht")}</span><textarea name="nachricht" rows="3" placeholder="${tx("ckFreiwillig")}"></textarea></label>
+          <input class="nl-falle" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <button type="submit"${bereit ? "" : " disabled"}>${tx("ckKnopf")}</button>
+          <p class="nl-meldung" id="ck-meldung" role="status">${bereit ? "" : tx("nichtVerbunden")}</p>
+        </form>
+        <p class="mono nl-klein">${tx("ckKlein")} <a href="#impressum">${tx("datenschutz")}</a>.</p>
+      </div>`;
+}
+/* Anbieter für den Satz im Datenschutz: öffentlich nur, wenn das Formular öffentlich ist;
+   in der Vorschau immer (ohne Adresse: geplant ist MailerLite) */
+function clubkarteDatenschutz() {
+  if (!(clubkarteOeffentlich() || VORSCHAU || ANSICHT)) return "";
+  return KONTAKT.clubkarte_formular ? newsletterAnbieter(KONTAKT.clubkarte_formular) : "MailerLite";
+}
+
+function sendeClubkarte(e) {
+  const f = e.target, meldung = $("#ck-meldung");
+  const d = formularDaten(e);
+  if (!d) return; // Spam-Falle
+  if (!d.vorname || !d.nachname || !d.adresse || !d.ort || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.mail)
+    || !(Number(d.betrag) >= 200)) {
+    meldung.textContent = tx("ckPruefen");
+    return;
+  }
+  /* eigene Felder bei MailerLite: adresse, ort, betrag, nachricht */
+  sendeMailerLite(String(KONTAKT.clubkarte_formular), {
+    email: d.mail, name: d.vorname, last_name: d.nachname,
+    adresse: d.adresse, ort: d.ort, betrag: d.betrag, nachricht: d.nachricht || ""
+  }, formularSendet(f, meldung), KONTAKT.clubkarte_formular_danke || tx("ckDanke"));
 }
 
 function zeigeDetail(html, titel) {
@@ -1038,12 +1114,15 @@ function oeffne(p) {
       <h1>${esc(p.titel)}</h1>
       <p class="unter">${esc(p.untertitel || "")}</p>
       ${absaetze(p.text)}
+      ${p.id === "clubkarte" ? clubkarteHtml() : ""}
       ${musikHtml(p)}
       ${insta}
       ${liste}
     </div>
     <div class="detail-bilder">${bilder}</div>`, p.titel);
   if (mitKapitel) filterAnbinden();
+  const ck = KONTAKT.clubkarte_formular && $("#ck-formular");
+  if (ck) ck.addEventListener("submit", sendeClubkarte);
 }
 
 /* ---------- Kapitel und Stichworte bei den Fotos ----------
