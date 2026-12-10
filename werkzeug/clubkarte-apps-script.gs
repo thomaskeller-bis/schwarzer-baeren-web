@@ -32,6 +32,9 @@
  * Farben: «Clubkarte» → «Tabelle einrichten» (einmal): Kopfzeile fixiert, Zeilen gelb sobald die Mail
  *   «Karte liegt bereit» draussen ist, grün sobald «Übergeben am» ausgefüllt ist (auch bei Eintrag von Hand).
  *
+ * Bremse: mehr als 3 Bestellungen pro Mailadresse und Tag oder mehr als 30 pro Tag → Zeile wird
+ *   geschrieben, aber keine Mail/Rechnung («Mail an Gast: NICHT GESENDET …»). Grenzen oben anpassbar.
+ *
  * Testen ohne Bestellung: im Editor oben die Funktion «testRechnung» wählen → «Ausführen».
  * Sie schickt eine Muster-Rechnung (Anna Muster, Nr. 999) an dein eigenes Postfach
  * und legt nichts ab. Beim ersten Mal fragt Google nach den neuen Berechtigungen (Gmail, Drive).
@@ -53,6 +56,9 @@ const ABHOLORT_SPAETER = 'bei uns';
 // Hinweis, ab wann die Karte benutzt werden kann (in allen Mails und auf der Rechnung). Nach der Eröffnung anpassen oder leeren.
 const HINWEIS_OFFEN = 'Benutzen kannst du die Karte, sobald wir im Bären offen haben, hoffentlich sehr bald Anfang 2027.';
 const ZAHLUNGSFRIST_TAGE = 30;
+// Bremse gegen Massenbestellungen: darüber wird die Bestellung nur in die Tabelle geschrieben, ohne Mail/Rechnung
+const MAX_PRO_MAIL_UND_TAG = 3;
+const MAX_PRO_TAG = 30;
 
 // Zahlungsempfänger auf der QR-Rechnung
 const KONTO = {
@@ -95,7 +101,7 @@ function doPost(e) {
     };
     Object.keys(werte).forEach((k) => blatt.getRange(zeile, spalten[k]).setValue(werte[k]));
     SpreadsheetApp.flush();
-    neu = { d, nummer, blatt, zeile, spalten };
+    neu = { d, nummer, blatt, zeile, spalten, gebremst: bremse(d.mail) };
   } catch (err) {
     return antwort({ ok: false, fehler: 'intern' });
   } finally {
@@ -105,6 +111,10 @@ function doPost(e) {
   /* Mail und Rechnung: Fehler hier verhindern die Bestellung nicht, sie stehen in «Mail an Gast» */
   if (MAILS_SENDEN) {
     const zelle = (k) => neu.blatt.getRange(neu.zeile, neu.spalten[k]);
+    if (neu.gebremst) {
+      zelle(SP.mailStatus).setValue('NICHT GESENDET: ' + neu.gebremst + ' (bitte prüfen)');
+      return antwort({ ok: true, nummer: neu.nummer });
+    }
     try {
       const r = versenden(neu.d, neu.nummer, true);
       if (r.datei) zelle(SP.rechnung).setValue(r.datei.getUrl());
@@ -220,6 +230,23 @@ www.zumschwarzenbaeren.ch`;
     }
   });
   ui.alert(`${ok} von ${liste.length} Mail(s) gesendet.`);
+}
+
+/* Zählt Bestellungen pro Tag und pro Mailadresse. Gibt einen Grund zurück, wenn die Grenze erreicht ist,
+   sonst ''. Zähler liegen in den Skript-Eigenschaften und werden nach 3 Tagen aufgeräumt. */
+function bremse(mail) {
+  const props = PropertiesService.getScriptProperties();
+  const tag = Utilities.formatDate(new Date(), 'Europe/Zurich', 'yyyy-MM-dd');
+  const kTag = 'z:' + tag, kMail = 'z:' + tag + ':' + String(mail).toLowerCase();
+  const nTag = Number(props.getProperty(kTag) || 0) + 1;
+  const nMail = Number(props.getProperty(kMail) || 0) + 1;
+  props.setProperties({ [kTag]: String(nTag), [kMail]: String(nMail) });
+  // alte Zähler entfernen
+  const grenzeAlt = Utilities.formatDate(new Date(Date.now() - 3 * 864e5), 'Europe/Zurich', 'yyyy-MM-dd');
+  props.getKeys().forEach((k) => { if (k.indexOf('z:') === 0 && k.slice(2, 12) < grenzeAlt) props.deleteProperty(k); });
+  if (nMail > MAX_PRO_MAIL_UND_TAG) return `mehr als ${MAX_PRO_MAIL_UND_TAG} Bestellungen dieser Adresse heute`;
+  if (nTag > MAX_PRO_TAG) return `mehr als ${MAX_PRO_TAG} Bestellungen heute`;
+  return '';
 }
 
 /* Test im Browser: die /exec-Adresse öffnen → «Clubkarte bereit» */
