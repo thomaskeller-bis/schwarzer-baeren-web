@@ -287,8 +287,8 @@
               "rolle_en": "Lion's mane with PomPom Basel – Mushroom tasting"
             },
             {
-              "name": "Sa/So 5.–6.12.",
-              "name_en": "Sat/Sun 5–6 Dec",
+              "name": "Sa 5.12.",
+              "name_en": "Sat 5 Dec",
               "rolle": "Getränkekollektiv in Action",
               "rolle_en": "Getränkekollektiv in action"
             },
@@ -315,6 +315,12 @@
               "name_en": "Sat 12 Dec",
               "rolle": "Max Lüdi Cider Tasting – Ab Nachmittag",
               "rolle_en": "Max Lüdi cider tasting – From the afternoon"
+            },
+            {
+              "name": "Di 15.12.",
+              "name_en": "Tue 15 Dec",
+              "rolle": "Posamenter zu Gast – Daniela und jemand aus dem Team von Posamenter sind am Stand",
+              "rolle_en": "Posamenter as our guests – Daniela and someone from the Posamenter team will be at the stall"
             },
             {
               "name": "Fr–So 18.–20.12.",
