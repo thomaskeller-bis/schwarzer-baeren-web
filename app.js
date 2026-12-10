@@ -115,7 +115,7 @@ const TEXTE = {
   name: ["Name", "Last name"],
   mail: ["E-Mail", "Email"],
   anmelden: ["Anmelden", "Subscribe"],
-  nichtVerbunden: ["Noch nicht verbunden: Im Admin unter Kontakt die Formular-Adresse eintragen.", "Not connected yet: enter the form address in the admin under Kontakt."],
+  nichtVerbunden: ["Nur in der Vorschau sichtbar, für euch: Das Formular ist noch nicht mit MailerLite verbunden. Im Admin unter Kontakt die Formular-Adresse eintragen.", "Only visible in the preview, for you: the form is not connected to MailerLite yet. Enter the form address in the admin under Kontakt."],
   abmelden: ["Abmelden kannst du dich jederzeit über den Link in jedem Newsletter. Mehr dazu unter", "You can unsubscribe at any time via the link in every newsletter. More under"],
   datenschutz: ["Datenschutz", "Privacy"],
   pruefen: ["Bitte Vorname und eine gültige E-Mail-Adresse angeben.", "Please enter your first name and a valid email address."],
