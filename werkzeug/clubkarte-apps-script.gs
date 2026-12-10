@@ -15,7 +15,7 @@
  * - Erste freie Zeile unter dem letzten Eintrag (vorbereitete leere Zeilen werden benutzt,
  *   die Summenzeile bleibt unten).
  * - Kartennummer: nächste freie Nummer ab 100 (1–99 vergebt ihr persönlich).
- * - Quelle «online», Datum, Adresse, Ort, Betrag, Nachricht, Newsletter ja/nein.
+ * - Quelle «online», Datum, Adresse, Ort, Betrag, Bezahlung (Rechnung/Bar), Nachricht, Newsletter ja/nein.
  * - Fehlende Spalten werden rechts angehängt; die Reihenfolge der Spalten darf man ändern
  *   (gefunden wird über die Überschrift).
  * - Antwort an die Webseite: die Kartennummer, die der Person gleich angezeigt wird.
@@ -33,7 +33,7 @@ const BLATT = '';                     // leer = erstes Blatt der Tabelle
 const SP = {
   nummer: 'Kartennummer', name: 'Name', vorname: 'Vorname', mail: 'Mailadresse', telefon: 'Telefonnummer',
   adresse: 'Adresse', ort: 'PLZ/Ort', betrag: 'Betrag (CHF)', anzahl: 'Anzahl Karten/Personen',
-  notiz: 'Notiz', quelle: 'Quelle', datum: 'Bestellt am', newsletter: 'Newsletter'
+  notiz: 'Notiz', quelle: 'Quelle', datum: 'Bestellt am', newsletter: 'Newsletter', bezahlung: 'Bezahlung'
 };
 
 function doPost(e) {
@@ -56,7 +56,8 @@ function doPost(e) {
       [SP.adresse]: d.adresse, [SP.ort]: d.ort, [SP.betrag]: Number(d.betrag), [SP.anzahl]: 1,
       [SP.notiz]: d.nachricht || '', [SP.quelle]: 'online',
       [SP.datum]: Utilities.formatDate(new Date(), 'Europe/Zurich', 'dd.MM.yyyy HH:mm'),
-      [SP.newsletter]: d.newsletter ? 'ja' : 'nein'
+      [SP.newsletter]: d.newsletter ? 'ja' : 'nein',
+      [SP.bezahlung]: d.bezahlung
     };
     Object.keys(werte).forEach((k) => blatt.getRange(zeile, spalten[k]).setValue(werte[k]));
     SpreadsheetApp.flush();
@@ -82,6 +83,7 @@ function lesen(e) {
   return {
     vorname: t(d.vorname), nachname: t(d.nachname), mail: t(d.mail).toLowerCase(), telefon: t(d.telefon),
     adresse: t(d.adresse), ort: t(d.ort), betrag: t(d.betrag), nachricht: t(d.nachricht),
+    bezahlung: t(d.bezahlung) === 'Bar' ? 'Bar' : 'Rechnung',
     newsletter: !!d.newsletter, website: t(d.website)
   };
 }

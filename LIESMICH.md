@@ -64,7 +64,7 @@ Wer das Häkchen «Ich möchte auch den Newsletter» setzt, wird zusätzlich bei
 5. Öffentlich wird es erst mit eingetragener Adresse UND dem Häkchen «Clubkarte-Bestellformular öffentlich
    zeigen» (`clubkarte_formular_zeigen`). Der Satz im Datenschutz erscheint gleichzeitig.
 
-Eine MailerLite-Formular-Adresse funktioniert weiterhin (dann ohne Kartennummer, Felder adresse, ort, betrag, nachricht).
+Eine MailerLite-Formular-Adresse funktioniert weiterhin (dann ohne Kartennummer, Felder adresse, ort, betrag, bezahlung, nachricht).
 
 ## Lokal anschauen
 

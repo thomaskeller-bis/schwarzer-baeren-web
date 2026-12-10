@@ -135,15 +135,17 @@ const TEXTE = {
   ckNachricht: ["Nachricht", "Message"],
   ckFreiwillig: ["freiwillig", "optional"],
   ckKnopf: ["Clubkarte bestellen", "Order club card"],
-  ckPruefen: ["Bitte Vorname, Nachname, eine gültige E-Mail-Adresse, Adresse und einen Betrag ab CHF 200 angeben.", "Please enter your first and last name, a valid email address, your address and an amount of CHF 200 or more."],
-  ckDanke: ["Danke! Du kannst den Betrag jetzt überweisen oder per Twint schicken, mit dem Vermerk «Clubkarte» und deinem Namen. Lieber bar? Melde dich bei uns, wir treffen dich gerne. Wir melden uns wegen der Übergabe der Karte.", "Thank you! You can now transfer the amount or send it via Twint, with the reference «Clubkarte» and your name. Prefer cash? Get in touch, we'd be happy to meet you. We'll be in touch about handing over the card."],
-  ckDankeNr: ["Danke! Deine Clubkarte hat die Nummer {nr}. Du kannst den Betrag jetzt überweisen oder per Twint schicken, mit dem Vermerk «Clubkarte {nr}» und deinem Namen. Lieber bar? Melde dich bei uns, wir treffen dich gerne. Wir melden uns wegen der Übergabe der Karte.", "Thank you! Your club card number is {nr}. You can now transfer the amount or send it via Twint, with the reference «Clubkarte {nr}» and your name. Prefer cash? Get in touch, we'd be happy to meet you. We'll be in touch about handing over the card."],
+  ckPruefen: ["Bitte Vorname, Nachname, eine gültige E-Mail-Adresse, Adresse, einen Betrag ab CHF 200 und die Bezahlung angeben.", "Please enter your first and last name, a valid email address, your address, an amount of CHF 200 or more and how you would like to pay."],
+  ckDanke: ["Danke für deine Bestellung! Wir melden uns per Mail wegen Bezahlung und Übergabe der Karte.", "Thank you for your order! We'll be in touch by email about payment and handing over the card."],
+  ckDankeRechnung: ["Danke! Deine Clubkarte hat die Nummer {nr}. Die QR-Rechnung kommt gleich per Mail. Sobald deine Zahlung da ist, laden wir dein Guthaben auf.", "Thank you! Your club card number is {nr}. The QR invoice is on its way by email. As soon as your payment arrives, we load your credit."],
+  ckDankeBar: ["Danke! Deine Clubkarte hat die Nummer {nr}. Wir melden uns per Mail wegen der Übergabe.", "Thank you! Your club card number is {nr}. We'll be in touch by email about the handover."],
   ckZahlung: ["Bezahlung", "Payment"],
-  ckUeberweisung: ["Überweisung", "Bank transfer"],
+  ckRechnung: ["Per Rechnung", "By invoice"],
+  ckRechnungText: ["Du bekommst eine QR-Rechnung per Mail. Sobald deine Zahlung da ist, laden wir dein Guthaben auf.", "You will receive a QR invoice by email. As soon as your payment arrives, we load your credit."],
   ckBar: ["Bar", "Cash"],
-  ckBarText: ["Melde dich bei uns, wir treffen dich gerne:", "Get in touch, we'd be happy to meet you:"],
-  ckVermerk: ["Vermerk: «Clubkarte» und dein Name", "Reference: «Clubkarte» and your name"],
-  ckFolgt: ["folgt", "to follow"],
+  ckBarText: ["Wir melden uns per Mail und treffen dich für die Übergabe.", "We'll get in touch by email and meet you for the handover."],
+  ckStand: ["Bis 23. Dezember auch an unserem Stand an der Adväntsgass vor dem Bären.", "Until 23 December also at our stall at the Adväntsgass in front of the Bär."],
+  ckTwintBald: ["Twint folgt bald.", "Twint coming soon."],
   ckKlein: ["Deine Angaben brauchen wir nur für die Clubkarte. Mehr dazu unter", "We only use your details for the club card. More under"],
   bald: ["Wir sind bald online.", "We will be online soon."],
   zurTag: ["Zur Tag-Version", "Switch to day version"],
@@ -1021,6 +1023,10 @@ function clubkarteHtml() {
           <label class="zeile"><span>${tx("ckStrasse")}</span><input name="adresse" autocomplete="street-address" required></label>
           <label class="zeile"><span>${tx("ckOrt")}</span><input name="ort" autocomplete="address-level2" required></label>
           <label class="zeile"><span>${tx("ckBetrag")}</span><input name="betrag" type="number" inputmode="numeric" min="200" step="10" placeholder="${tx("ckAb")}" required></label>
+          <div class="zeile ck-wahl" role="radiogroup" aria-label="${tx("ckZahlung")}"><span>${tx("ckZahlung")}</span><div>
+            <label class="ck-option"><input type="radio" name="bezahlung" value="Rechnung" required><span><span class="ck-option-titel">${tx("ckRechnung")}</span>${tx("ckRechnungText")}</span></label>
+            <label class="ck-option"><input type="radio" name="bezahlung" value="Bar"><span><span class="ck-option-titel">${tx("ckBar")}</span>${tx("ckBarText")}${standOffen() ? " " + tx("ckStand") : ""}</span></label>
+          </div></div>
           <label class="zeile"><span>${tx("ckNachricht")}</span><textarea name="nachricht" rows="3" placeholder="${tx("ckFreiwillig")}"></textarea></label>
           ${KONTAKT.newsletter ? `<label class="haken"><input type="checkbox" name="newsletter" value="ja"><span>${tx("ckNewsletter")}</span></label>` : ""}
           <input class="nl-falle" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -1031,22 +1037,18 @@ function clubkarteHtml() {
         ${clubkarteZahlungHtml()}
       </div>`;
 }
-/* Bezahlung: Überweisung, Twint, bar. Angaben im CMS unter Kontakt (zahlung_*).
-   Fehlt etwas, steht in der Vorschau «folgt»; öffentlich fällt die Zeile weg. */
+/* Bezahlung: Wahl im Formular (Rechnung oder bar). Twint folgt später:
+   sobald im CMS unter Kontakt «zahlung_twint» (Link) steht, erscheint er hier statt «folgt bald». */
 function clubkarteZahlungHtml() {
-  const K = KONTAKT, vor = VORSCHAU || ANSICHT;
-  const folgt = `<span style="color:var(--grau)">${tx("ckFolgt")}</span>`;
-  const zeilen = [];
-  if (K.zahlung_iban || vor) zeilen.push(`<li><span>${tx("ckUeberweisung")}</span><span>${K.zahlung_iban
-    ? [K.zahlung_inhaber, "IBAN " + K.zahlung_iban, K.zahlung_bank].filter(Boolean).map(esc).join("<br>")
-    : folgt}</span></li>`);
-  if (K.zahlung_twint || vor) zeilen.push(`<li><span>Twint</span><span>${K.zahlung_twint
-    ? (/^https?:/.test(K.zahlung_twint) ? `<a href="${esc(K.zahlung_twint)}" target="_blank" rel="noopener">${EN ? "Pay with Twint" : "Mit Twint bezahlen"}</a>` : esc(K.zahlung_twint))
-    : folgt}</span></li>`);
-  zeilen.push(`<li><span>${tx("ckBar")}</span><span>${tx("ckBarText")} <a href="mailto:${esc(K.mail || "info@zumschwarzenbaeren.ch")}">${esc(K.mail || "info@zumschwarzenbaeren.ch")}</a></span></li>`);
-  return `<h2 class="mono ck-zahlung-titel">${tx("ckZahlung")}</h2>
-        <ul class="ck-zahlung">${zeilen.join("")}</ul>
-        <p class="mono nl-klein">${tx("ckVermerk")}</p>`;
+  const K = KONTAKT;
+  if (K.zahlung_twint) return `<p class="mono nl-klein">Twint: ${/^https?:/.test(K.zahlung_twint)
+    ? `<a href="${esc(K.zahlung_twint)}" target="_blank" rel="noopener">${EN ? "Pay with Twint" : "Mit Twint bezahlen"}</a>`
+    : esc(K.zahlung_twint)}</p>`;
+  return `<p class="mono nl-klein">${tx("ckTwintBald")}</p>`;
+}
+/* Stand an der Adväntsgass: Hinweis bei «Bar» bis und mit 23.12.2026 */
+function standOffen() {
+  return new Date() < new Date("2026-12-24T00:00:00+01:00");
 }
 /* Anbieter für den Satz im Datenschutz: öffentlich nur, wenn das Formular öffentlich ist;
    in der Vorschau immer (ohne Adresse: geplant ist MailerLite) */
@@ -1060,7 +1062,7 @@ function sendeClubkarte(e) {
   const d = formularDaten(e);
   if (!d) return; // Spam-Falle
   if (!d.vorname || !d.nachname || !d.adresse || !d.ort || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.mail)
-    || !(Number(d.betrag) >= 200)) {
+    || !(Number(d.betrag) >= 200) || !d.bezahlung) {
     meldung.textContent = tx("ckPruefen");
     return;
   }
@@ -1077,12 +1079,15 @@ function sendeClubkarte(e) {
     const status = formularSendet(f, meldung);
     fetch(url, { method: "POST", body: JSON.stringify({
       vorname: d.vorname, nachname: d.nachname, mail: d.mail, telefon: d.telefon || "", adresse: d.adresse, ort: d.ort,
-      betrag: d.betrag, nachricht: d.nachricht || "", newsletter: !!d.newsletter, website: d.website || ""
+      betrag: d.betrag, bezahlung: d.bezahlung, nachricht: d.nachricht || "", newsletter: !!d.newsletter, website: d.website || ""
     }) })
       .then((r) => r.json())
       .then((r) => {
         if (!r || !r.ok) return status.fehler(r && r.fehler && r.fehler !== "intern" ? tx("ckPruefen") : "");
-        status.fertig(r.nummer ? tx("ckDankeNr").replaceAll("{nr}", r.nummer) : (KONTAKT.clubkarte_formular_danke || tx("ckDanke")));
+        const dankeNr = d.bezahlung === "Bar"
+          ? tx("ckDankeBar") + (standOffen() ? " " + tx("ckStand") : "")
+          : tx("ckDankeRechnung");
+        status.fertig(r.nummer ? dankeNr.replaceAll("{nr}", r.nummer) : (KONTAKT.clubkarte_formular_danke || tx("ckDanke")));
       })
       .catch(() => status.fehler());
     return;
@@ -1090,7 +1095,7 @@ function sendeClubkarte(e) {
   /* MailerLite: eigene Felder adresse, ort, betrag, nachricht */
   sendeMailerLite(url, {
     email: d.mail, name: d.vorname, last_name: d.nachname,
-    phone: d.telefon || "", adresse: d.adresse, ort: d.ort, betrag: d.betrag, nachricht: d.nachricht || ""
+    phone: d.telefon || "", adresse: d.adresse, ort: d.ort, betrag: d.betrag, bezahlung: d.bezahlung, nachricht: d.nachricht || ""
   }, formularSendet(f, meldung), KONTAKT.clubkarte_formular_danke || tx("ckDanke"));
 }
 
