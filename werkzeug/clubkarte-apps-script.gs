@@ -31,7 +31,7 @@ const BLATT = '';                     // leer = erstes Blatt der Tabelle
 
 // Überschriften in der Tabelle (so wie sie dort stehen)
 const SP = {
-  nummer: 'Kartennummer', name: 'Name', vorname: 'Vorname', mail: 'Mailadresse',
+  nummer: 'Kartennummer', name: 'Name', vorname: 'Vorname', mail: 'Mailadresse', telefon: 'Telefonnummer',
   adresse: 'Adresse', ort: 'PLZ/Ort', betrag: 'Betrag (CHF)', anzahl: 'Anzahl Karten/Personen',
   notiz: 'Notiz', quelle: 'Quelle', datum: 'Bestellt am', newsletter: 'Newsletter'
 };
@@ -52,7 +52,7 @@ function doPost(e) {
     const zeile = neueZeile(blatt, kopf.zeile, spalten[SP.mail]);
 
     const werte = {
-      [SP.nummer]: nummer, [SP.name]: d.nachname, [SP.vorname]: d.vorname, [SP.mail]: d.mail,
+      [SP.nummer]: nummer, [SP.name]: d.nachname, [SP.vorname]: d.vorname, [SP.mail]: d.mail, [SP.telefon]: d.telefon,
       [SP.adresse]: d.adresse, [SP.ort]: d.ort, [SP.betrag]: Number(d.betrag), [SP.anzahl]: 1,
       [SP.notiz]: d.nachricht || '', [SP.quelle]: 'online',
       [SP.datum]: Utilities.formatDate(new Date(), 'Europe/Zurich', 'dd.MM.yyyy HH:mm'),
@@ -80,7 +80,7 @@ function lesen(e) {
   try { d = JSON.parse(e.postData.contents); } catch (x) { d = e.parameter || {}; }
   const t = (v) => String(v == null ? '' : v).trim().slice(0, 500);
   return {
-    vorname: t(d.vorname), nachname: t(d.nachname), mail: t(d.mail).toLowerCase(),
+    vorname: t(d.vorname), nachname: t(d.nachname), mail: t(d.mail).toLowerCase(), telefon: t(d.telefon),
     adresse: t(d.adresse), ort: t(d.ort), betrag: t(d.betrag), nachricht: t(d.nachricht),
     newsletter: !!d.newsletter, website: t(d.website)
   };

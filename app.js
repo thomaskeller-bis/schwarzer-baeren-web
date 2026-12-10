@@ -126,6 +126,7 @@ const TEXTE = {
   ckTitel: ["Clubkarte bestellen", "Order a club card"],
   ckText: ["Trag dich hier ein, und sag uns, wie viel du aufladen möchtest.", "Sign up here and tell us how much credit you would like to load."],
   ckNachname: ["Nachname", "Last name"],
+  ckTelefon: ["Telefon", "Phone"],
   ckStrasse: ["Strasse", "Street"],
   ckOrt: ["PLZ/Ort", "Postcode/town"],
   ckBetrag: ["Betrag CHF", "Amount CHF"],
@@ -849,7 +850,7 @@ function oeffneImpressum() {
         <p>Wir sammeln über diese Seite keine Daten über euch, ausser ihr meldet euch für den Newsletter an${clubkarteDatenschutz() ? " oder bestellt eine Clubkarte" : ""}. Es gibt keine Cookies und kein Tracking. Die Schriften liegen auf unserem eigenen Server.</p>
         <p>Musik und Filme: Auf einigen Projektseiten gibt es Musik von Spotify und Filme von YouTube. Diese Player laden erst, wenn ihr auf den Play-Knopf klickt. Erst dann werden Daten (zum Beispiel eure IP-Adresse) an Spotify oder YouTube (Google) übertragen, und diese können Cookies setzen. Es gelten die Datenschutzbestimmungen von <a href="https://www.spotify.com/ch-de/legal/privacy-policy/" target="_blank" rel="noopener">Spotify</a> und <a href="https://policies.google.com/privacy?hl=de" target="_blank" rel="noopener">Google</a>.</p>
         ${KONTAKT.newsletter ? `<p>Newsletter: Wenn ihr euch anmeldet, speichern wir Vorname, Name und E-Mail-Adresse bei ${esc(newsletterAnbieter())}, nur um euch den Newsletter zu schicken.${newsletterAnbieter() === "MailerLite" ? " MailerLite speichert die Daten in der EU." : ""} Abmelden könnt ihr euch jederzeit über den Link in jedem Newsletter, dann löschen wir eure Angaben.</p>` : ""}
-        ${clubkarteDatenschutz() ? `<p>Clubkarte: Wenn ihr eine Clubkarte bestellt, speichern wir Name, Adresse, E-Mail-Adresse und Betrag ${clubkarteDatenschutz() === "Google" ? "in unserer Mitgliederliste (Google Tabelle, Google Workspace)" : "bei " + esc(clubkarteDatenschutz())}${clubkarteDatenschutz() === "MailerLite" ? " (in der EU)" : ""}, nur um die Karte abzuwickeln und euer Guthaben zu führen. Wer zusätzlich das Häkchen beim Newsletter setzt, wird auch für den Newsletter angemeldet (siehe oben).</p>` : ""}
+        ${clubkarteDatenschutz() ? `<p>Clubkarte: Wenn ihr eine Clubkarte bestellt, speichern wir Name, Adresse, E-Mail-Adresse, Telefon (falls angegeben) und Betrag ${clubkarteDatenschutz() === "Google" ? "in unserer Mitgliederliste (Google Tabelle, Google Workspace)" : "bei " + esc(clubkarteDatenschutz())}${clubkarteDatenschutz() === "MailerLite" ? " (in der EU)" : ""}, nur um die Karte abzuwickeln und euer Guthaben zu führen. Wer zusätzlich das Häkchen beim Newsletter setzt, wird auch für den Newsletter angemeldet (siehe oben).</p>` : ""}
         <p>Die Seite wird bei Vercel Inc. gehostet. Beim Aufruf speichert Vercel technisch notwendige Angaben wie IP-Adresse und Zeitpunkt, um die Seite auszuliefern und vor Missbrauch zu schützen.</p>
         <p>Wenn ihr uns eine Mail schreibt, verwenden wir eure Angaben nur, um zu antworten. Unsere Mails laufen über Google Workspace.</p>
         <p>Fragen dazu: <a href="mailto:info@baerimschafspelz.ch">info@baerimschafspelz.ch</a></p>
@@ -875,7 +876,7 @@ function oeffneImpressumEn() {
         <p>We do not collect any data about you through this site unless you sign up for the newsletter${clubkarteDatenschutz() ? " or order a club card" : ""}. There are no cookies and no tracking. The fonts are hosted on our own server.</p>
         <p>Music and films: some project pages include music from Spotify and films from YouTube. These players only load when you click the play button. Only then is data (for example your IP address) sent to Spotify or YouTube (Google), and they may set cookies. The privacy policies of <a href="https://www.spotify.com/ch-en/legal/privacy-policy/" target="_blank" rel="noopener">Spotify</a> and <a href="https://policies.google.com/privacy?hl=en" target="_blank" rel="noopener">Google</a> apply.</p>
         ${KONTAKT.newsletter ? `<p>Newsletter: when you sign up, we store your first name, last name and email address with ${esc(newsletterAnbieter())}, solely to send you the newsletter.${newsletterAnbieter() === "MailerLite" ? " MailerLite stores the data in the EU." : ""} You can unsubscribe at any time via the link in every newsletter; we then delete your details.</p>` : ""}
-        ${clubkarteDatenschutz() ? `<p>Club card: when you order a club card, we store your name, address, email address and amount ${clubkarteDatenschutz() === "Google" ? "in our member list (Google Sheet, Google Workspace)" : "with " + esc(clubkarteDatenschutz())}${clubkarteDatenschutz() === "MailerLite" ? " (in the EU)" : ""}, solely to handle the card and keep track of your credit. If you also tick the newsletter box, you will be signed up for the newsletter as well (see above).</p>` : ""}
+        ${clubkarteDatenschutz() ? `<p>Club card: when you order a club card, we store your name, address, email address, phone (if given) and amount ${clubkarteDatenschutz() === "Google" ? "in our member list (Google Sheet, Google Workspace)" : "with " + esc(clubkarteDatenschutz())}${clubkarteDatenschutz() === "MailerLite" ? " (in the EU)" : ""}, solely to handle the card and keep track of your credit. If you also tick the newsletter box, you will be signed up for the newsletter as well (see above).</p>` : ""}
         <p>The site is hosted by Vercel Inc. When you visit, Vercel stores technically necessary information such as IP address and time in order to deliver the site and protect it from abuse.</p>
         <p>If you send us an email, we only use your details to reply. Our email runs on Google Workspace.</p>
         <p>Questions: <a href="mailto:info@baerimschafspelz.ch">info@baerimschafspelz.ch</a></p>
@@ -1016,6 +1017,7 @@ function clubkarteHtml() {
           <label class="zeile"><span>${tx("vorname")}</span><input name="vorname" autocomplete="given-name" required></label>
           <label class="zeile"><span>${tx("ckNachname")}</span><input name="nachname" autocomplete="family-name" required></label>
           <label class="zeile"><span>${tx("mail")}</span><input name="mail" type="email" autocomplete="email" required></label>
+          <label class="zeile"><span>${tx("ckTelefon")}</span><input name="telefon" type="tel" autocomplete="tel" placeholder="${tx("ckFreiwillig")}"></label>
           <label class="zeile"><span>${tx("ckStrasse")}</span><input name="adresse" autocomplete="street-address" required></label>
           <label class="zeile"><span>${tx("ckOrt")}</span><input name="ort" autocomplete="address-level2" required></label>
           <label class="zeile"><span>${tx("ckBetrag")}</span><input name="betrag" type="number" inputmode="numeric" min="200" step="10" placeholder="${tx("ckAb")}" required></label>
@@ -1074,7 +1076,7 @@ function sendeClubkarte(e) {
   if (newsletterAnbieter(url) === "Google") {
     const status = formularSendet(f, meldung);
     fetch(url, { method: "POST", body: JSON.stringify({
-      vorname: d.vorname, nachname: d.nachname, mail: d.mail, adresse: d.adresse, ort: d.ort,
+      vorname: d.vorname, nachname: d.nachname, mail: d.mail, telefon: d.telefon || "", adresse: d.adresse, ort: d.ort,
       betrag: d.betrag, nachricht: d.nachricht || "", newsletter: !!d.newsletter, website: d.website || ""
     }) })
       .then((r) => r.json())
@@ -1088,7 +1090,7 @@ function sendeClubkarte(e) {
   /* MailerLite: eigene Felder adresse, ort, betrag, nachricht */
   sendeMailerLite(url, {
     email: d.mail, name: d.vorname, last_name: d.nachname,
-    adresse: d.adresse, ort: d.ort, betrag: d.betrag, nachricht: d.nachricht || ""
+    phone: d.telefon || "", adresse: d.adresse, ort: d.ort, betrag: d.betrag, nachricht: d.nachricht || ""
   }, formularSendet(f, meldung), KONTAKT.clubkarte_formular_danke || tx("ckDanke"));
 }
 
