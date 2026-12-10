@@ -12,7 +12,8 @@
  *    (oder Claude schicken).
  *
  * Was passiert bei einer Bestellung:
- * - Neue Zeile unter dem letzten Eintrag (eine Summenzeile darunter bleibt unten).
+ * - Erste freie Zeile unter dem letzten Eintrag (vorbereitete leere Zeilen werden benutzt,
+ *   die Summenzeile bleibt unten).
  * - Kartennummer: nächste freie Nummer ab 100 (1–99 vergebt ihr persönlich).
  * - Quelle «online», Datum, Adresse, Ort, Betrag, Nachricht, Newsletter ja/nein.
  * - Fehlende Spalten werden rechts angehängt; die Reihenfolge der Spalten darf man ändern
@@ -125,7 +126,8 @@ function naechsteNummer(blatt, kopfZeile, spalte) {
   return werte.length ? Math.max.apply(null, werte) + 1 : ERSTE_ONLINE_NUMMER;
 }
 
-/* neue Zeile direkt unter dem letzten Eintrag mit Mailadresse (Summenzeile bleibt darunter) */
+/* Zeile direkt unter dem letzten Eintrag mit Mailadresse: ist sie leer (vorbereitete Tabellenzeile),
+   wird sie benutzt; sonst (z.B. Summenzeile) wird eine neue Zeile davor eingefügt */
 function neueZeile(blatt, kopfZeile, mailSpalte) {
   const letzte = blatt.getLastRow();
   let ziel = kopfZeile;
@@ -133,8 +135,12 @@ function neueZeile(blatt, kopfZeile, mailSpalte) {
     const mails = blatt.getRange(kopfZeile + 1, mailSpalte, letzte - kopfZeile, 1).getValues();
     for (let i = mails.length - 1; i >= 0; i--) if (String(mails[i][0]).trim()) { ziel = kopfZeile + 1 + i; break; }
   }
-  if (ziel < letzte) blatt.insertRowAfter(ziel);
-  return ziel + 1;
+  const naechste = ziel + 1;
+  if (naechste > letzte) return naechste;
+  const breite = Math.max(blatt.getLastColumn(), 1);
+  const leer = blatt.getRange(naechste, 1, 1, breite).getValues()[0].every((v) => String(v).trim() === '');
+  if (!leer) blatt.insertRowAfter(ziel);
+  return naechste;
 }
 
 function bestaetigen(d, nummer) {
