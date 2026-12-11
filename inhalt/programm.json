@@ -124,6 +124,18 @@
       "info_en": "Daniela and someone from the Posamenter team will be at the stall"
     },
     {
+      "wann": "Do 17.12.",
+      "bis": "2026-12-17",
+      "titel": "Silas Weiss vom Weingut Riehen",
+      "wo": "Stand Adväntsgass, Rheingasse",
+      "info": "Erstdegustation seiner Schaumweine (Verein S.P.A.)",
+      "projekt": "advaentsgass",
+      "wann_en": "Thu 17 Dec",
+      "titel_en": "Silas Weiss from Weingut Riehen",
+      "wo_en": "Adväntsgass stall, Rheingasse",
+      "info_en": "First tasting of his sparkling wines (Verein S.P.A.)"
+    },
+    {
       "wann": "Fr–So 18.–20.12.",
       "bis": "2026-12-20",
       "titel": "Bubble Trouble & Verein S.P.A.",
@@ -138,12 +150,12 @@
     {
       "wann": "Di 22.12.",
       "bis": "2026-12-22",
-      "titel": "Kein Weihnachtsgeschenk? Make your own Bärmut or buy a bottle",
+      "titel": "Kein Weihnachtsgeschenk? Buy your bottle of Bärmut",
       "wo": "Stand Adväntsgass, Rheingasse",
       "info": "",
       "projekt": "advaentsgass",
       "wann_en": "Tue 22 Dec",
-      "titel_en": "No Christmas present? Make your own Bärmut or buy a bottle",
+      "titel_en": "No Christmas present? Buy your bottle of Bärmut",
       "wo_en": "Adväntsgass stall, Rheingasse",
       "info_en": ""
     },
