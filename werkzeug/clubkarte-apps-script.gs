@@ -73,7 +73,7 @@ const SP = {
   nummer: 'Kartennummer', name: 'Name', vorname: 'Vorname', mail: 'Mailadresse', telefon: 'Telefonnummer',
   adresse: 'Adresse', ort: 'PLZ/Ort', betrag: 'Betrag (CHF)', anzahl: 'Anzahl Karten/Personen',
   notiz: 'Notiz', quelle: 'Quelle', datum: 'Bestellt am', newsletter: 'Newsletter', bezahlung: 'Bezahlung',
-  mailStatus: 'Mail an Gast', rechnung: 'Rechnung (PDF)', bereit: 'Mail Karte bereit', uebergeben: 'Übergeben am'
+  anrede: 'Anrede', mailStatus: 'Mail an Gast', rechnung: 'Rechnung (PDF)', bereit: 'Mail Karte bereit', uebergeben: 'Übergeben am'
 };
 
 function doPost(e) {
@@ -93,7 +93,7 @@ function doPost(e) {
     const zeile = neueZeile(blatt, kopf.zeile, spalten[SP.mail]);
 
     const werte = {
-      [SP.nummer]: nummer, [SP.name]: d.nachname, [SP.vorname]: d.vorname, [SP.mail]: d.mail, [SP.telefon]: d.telefon,
+      [SP.nummer]: nummer, [SP.anrede]: d.anrede, [SP.name]: d.nachname, [SP.vorname]: d.vorname, [SP.mail]: d.mail, [SP.telefon]: d.telefon,
       [SP.adresse]: d.adresse, [SP.ort]: d.ort, [SP.betrag]: Number(d.betrag), [SP.anzahl]: 1,
       [SP.notiz]: d.nachricht || '', [SP.quelle]: 'online',
       [SP.datum]: Utilities.formatDate(new Date(), 'Europe/Zurich', 'dd.MM.yyyy HH:mm'),
@@ -197,7 +197,7 @@ function karteBereitMail() {
   const zeilen = markierteZeilen(blatt, kopf.zeile);
   const wert = (z, k) => blatt.getRange(z, spalten[k]).getValue();
   const liste = zeilen.map((z) => ({
-    z, nummer: wert(z, SP.nummer), vorname: String(wert(z, SP.vorname)).trim(), mail: String(wert(z, SP.mail)).trim(),
+    z, nummer: wert(z, SP.nummer), vorname: String(wert(z, SP.vorname)).trim(), anrede: String(wert(z, SP.anrede)).trim(), mail: String(wert(z, SP.mail)).trim(),
     betrag: Number(wert(z, SP.betrag)) || 0, schon: wert(z, SP.bereit)
   })).filter((p) => p.mail && p.nummer);
   if (!liste.length) { ui.alert('Bitte zuerst die Zeile(n) mit Kartennummer und Mailadresse markieren.'); return; }
@@ -212,7 +212,7 @@ function karteBereitMail() {
   let ok = 0;
   liste.forEach((p) => {
     const guthaben = p.betrag ? `, dein Guthaben von CHF ${p.betrag.toFixed(2)} ist auf der Karte` : '';
-    const text = `Hallo ${p.vorname}
+    const text = `${gruesse(p.anrede, p.vorname)}
 
 Deine Zahlung ist angekommen${guthaben}. Vielen Dank für deine grosszügige Unterstützung, das hilft uns sehr. Wir freuen uns jetzt schon auf die Zeit, wenn im Bären wieder Leben einkehrt.
 
@@ -260,11 +260,18 @@ function lesen(e) {
   try { d = JSON.parse(e.postData.contents); } catch (x) { d = e.parameter || {}; }
   const t = (v) => String(v == null ? '' : v).trim().slice(0, 500);
   return {
+    anrede: ['Liebe', 'Lieber'].indexOf(t(d.anrede)) >= 0 ? t(d.anrede) : 'Hallo',
     vorname: t(d.vorname), nachname: t(d.nachname), mail: t(d.mail).toLowerCase(), telefon: t(d.telefon),
     adresse: t(d.adresse), ort: t(d.ort), betrag: t(d.betrag), nachricht: t(d.nachricht),
     bezahlung: t(d.bezahlung) === 'Bar' ? 'Bar' : 'Rechnung',
     newsletter: !!d.newsletter, website: t(d.website)
   };
+}
+
+/* Ansprache im Mail: «Liebe Anna», «Lieber Beat», sonst «Hallo Kim» (immer per du) */
+function gruesse(anrede, vorname) {
+  const a = ['Liebe', 'Lieber'].indexOf(String(anrede || '').trim()) >= 0 ? String(anrede).trim() : 'Hallo';
+  return a + ' ' + vorname;
 }
 
 function pruefen(d) {
@@ -345,7 +352,7 @@ www.zumschwarzenbaeren.ch`;
     const stand = standOffen()
       ? `\n\nBis zum 23. Dezember findest du uns auch an unserem Stand an der Adväntsgass, direkt vor dem Bären. Komm vorbei, bezahl bar und nimm deine Karte gleich mit. Das Guthaben laden wir innert eines Tages auf.`
       : '';
-    const text = `Hallo ${d.vorname}
+    const text = `${gruesse(d.anrede, d.vorname)}
 
 Danke für deine Bestellung! Deine Clubkarte hat die Nr. ${nummer}, mit einem Guthaben von CHF ${betrag}.
 
@@ -359,7 +366,7 @@ ${gruss}`;
   const pdf = rechnungPdf(d, nummer);
   let datei = null;
   if (ablegen) datei = DriveApp.getFolderById(DEBITOREN_ORDNER).createFile(pdf);
-  const text = `Hallo ${d.vorname}
+  const text = `${gruesse(d.anrede, d.vorname)}
 
 Danke für deine Bestellung! Deine Clubkarte hat die Nr. ${nummer}.
 
@@ -388,7 +395,7 @@ function standOffen() {
 function testRechnung() {
   const ich = Session.getEffectiveUser().getEmail();
   versenden({
-    vorname: 'Anna', nachname: 'Muster', mail: ich, adresse: 'Musterstrasse 1', ort: '4058 Basel',
+    anrede: 'Liebe', vorname: 'Anna', nachname: 'Muster', mail: ich, adresse: 'Musterstrasse 1', ort: '4058 Basel',
     betrag: '200', bezahlung: 'Rechnung'
   }, 999, false);
   Logger.log('Muster-Rechnung gesendet an ' + ich);
@@ -437,7 +444,7 @@ function rechnungPdf(d, nummer) {
   </tr></table>
   <div style="margin-top:14mm; font-size:9pt;">Basel, ${datum}</div>
   <div style="margin-top:5mm; font-size:13pt; font-weight:bold;">Deine Clubkarte Nr. ${nummer}</div>
-  <p style="margin:6mm 0 0 0;">Hallo ${h(d.vorname)}</p>
+  <p style="margin:6mm 0 0 0;">${h(gruesse(d.anrede, d.vorname))}</p>
   <p style="margin:3mm 0 0 0;">Danke für deine Bestellung. Sobald deine Zahlung eingegangen ist, laden wir dein Guthaben auf die Karte und melden uns nochmals, wenn sie zum Abholen bereitliegt. Du kannst sie dann bei uns abholen, oder wir treffen uns irgendwo für eine Übergabe :-)</p>
   ${HINWEIS_OFFEN ? `<p style="margin:3mm 0 0 0;">${h(HINWEIS_OFFEN)}</p>` : ''}
   <table style="width:100%; margin-top:6mm; border-collapse:collapse; font-size:10pt;">

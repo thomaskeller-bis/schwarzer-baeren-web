@@ -148,7 +148,13 @@ const TEXTE = {
   ckTwintBald: ["Twint folgt bald.", "Twint coming soon."],
   ckFehlt: ["Bitte noch ergänzen:", "Please complete:"],
   ckMailUngueltig: ["E-Mail (gültige Adresse)", "Email (valid address)"],
-  ckBetragAb: ["Betrag (ab CHF 200)", "Amount (CHF 200 or more)"],
+  ckBetragAb: ["Betrag (mindestens CHF 200)", "Amount (at least CHF 200)"],
+  ckMail2: ["E-Mail wiederholen", "Repeat email"],
+  ckMailGleich: ["E-Mail wiederholen (stimmt nicht überein)", "Repeat email (does not match)"],
+  ckAnrede: ["Ansprache", "Greeting"],
+  ckLiebe: ["Liebe …", "Liebe … (female)"],
+  ckLieber: ["Lieber …", "Lieber … (male)"],
+  ckHallo: ["Hallo …", "Hallo … (neutral)"],
   ckDankeTitel: ["Danke für deine Unterstützung!", "Thank you for your support!"],
   ckDankeNummer: ["Deine Clubkarte: Nr. {nr}", "Your club card: no. {nr}"],
   ckDankeRechnungText: ["Die QR-Rechnung über CHF {betrag} ist unterwegs an {mail}. Sobald deine Zahlung da ist, laden wir dein Guthaben auf und melden uns, wenn die Karte zum Abholen bereitliegt.", "The QR invoice for CHF {betrag} is on its way to {mail}. As soon as your payment arrives, we load your credit and let you know when the card is ready to pick up."],
@@ -1025,9 +1031,15 @@ function clubkarteHtml() {
         <h2 class="mono">${esc(K.clubkarte_formular_titel || tx("ckTitel"))}</h2>
         ${absaetze(K.clubkarte_formular_text || tx("ckText"))}
         <form class="nl-formular" id="ck-formular" novalidate>
+          <div class="zeile ck-wahl ck-anrede" role="radiogroup" aria-label="${tx("ckAnrede")}"><span>${tx("ckAnrede")}</span><div>
+            <label class="ck-option"><input type="radio" name="anrede" value="Liebe" required><span>${tx("ckLiebe")}</span></label>
+            <label class="ck-option"><input type="radio" name="anrede" value="Lieber"><span>${tx("ckLieber")}</span></label>
+            <label class="ck-option"><input type="radio" name="anrede" value="Hallo"><span>${tx("ckHallo")}</span></label>
+          </div></div>
           <label class="zeile"><span>${tx("vorname")}</span><input name="vorname" autocomplete="given-name" required></label>
           <label class="zeile"><span>${tx("ckNachname")}</span><input name="nachname" autocomplete="family-name" required></label>
           <label class="zeile"><span>${tx("mail")}</span><input name="mail" type="email" autocomplete="email" required></label>
+          <label class="zeile"><span>${tx("ckMail2")}</span><input name="mail2" type="email" autocomplete="off" required></label>
           <label class="zeile"><span>${tx("ckTelefon")}</span><input name="telefon" type="tel" autocomplete="tel" placeholder="${tx("ckFreiwillig")}"></label>
           <label class="zeile"><span>${tx("ckStrasse")}</span><input name="adresse" autocomplete="street-address" required></label>
           <label class="zeile"><span>${tx("ckOrt")}</span><input name="ort" autocomplete="address-level2" required></label>
@@ -1066,20 +1078,28 @@ function clubkarteDatenschutz() {
   return KONTAKT.clubkarte_formular ? newsletterAnbieter(KONTAKT.clubkarte_formular) : "Google";
 }
 
-function sendeClubkarte(e) {
-  const f = e.target, meldung = $("#ck-meldung");
-  const d = formularDaten(e);
-  if (!d) return; // Spam-Falle
-  /* fehlende Angaben: Zeilen markieren, erste fokussieren, Liste in der Meldung */
-  const fehlt = [
+/* Pflichtfelder prüfen: Liste [name, fehlt?, Text] der fehlenden */
+function clubkarteFehlt(d) {
+  const mailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.mail || "");
+  return [
+    ["anrede", !d.anrede, tx("ckAnrede")],
     ["vorname", !d.vorname, tx("vorname")],
     ["nachname", !d.nachname, tx("ckNachname")],
-    ["mail", !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.mail || ""), tx("ckMailUngueltig")],
+    ["mail", !mailOk, tx("ckMailUngueltig")],
+    ["mail2", mailOk && (d.mail2 || "").trim().toLowerCase() !== d.mail.trim().toLowerCase(), d.mail2 ? tx("ckMailGleich") : tx("ckMail2")],
     ["adresse", !d.adresse, tx("ckStrasse")],
     ["ort", !d.ort, tx("ckOrt")],
     ["betrag", !(Number(d.betrag) >= 200), tx("ckBetragAb")],
     ["bezahlung", !d.bezahlung, tx("ckZahlung")]
   ].filter((x) => x[1]);
+}
+
+function sendeClubkarte(e) {
+  const f = e.target, meldung = $("#ck-meldung");
+  const d = formularDaten(e);
+  if (!d) return; // Spam-Falle
+  /* fehlende Angaben: Zeilen markieren, erste fokussieren, Liste in der Meldung */
+  const fehlt = clubkarteFehlt(d);
   f.querySelectorAll(".fehlt").forEach((z) => z.classList.remove("fehlt"));
   if (fehlt.length) {
     fehlt.forEach(([name]) => { const el = f.querySelector(`[name="${name}"]`); if (el) el.closest(".zeile").classList.add("fehlt"); });
@@ -1091,7 +1111,7 @@ function sendeClubkarte(e) {
     return;
   }
   meldung.classList.remove("ck-fehler");
-  /* freiwilliges Häkchen: zusätzlich beim Newsletter anmelden (eigene Anfrage, Antwort egal) */
+    /* freiwilliges Häkchen: zusätzlich beim Newsletter anmelden (eigene Anfrage, Antwort egal) */
   if (d.newsletter && KONTAKT.newsletter && newsletterAnbieter() === "MailerLite") {
     const nl = new FormData();
     nl.append("fields[email]", d.mail); nl.append("fields[name]", d.vorname); nl.append("fields[last_name]", d.nachname);
@@ -1103,7 +1123,7 @@ function sendeClubkarte(e) {
   if (newsletterAnbieter(url) === "Google") {
     const status = formularSendet(f, meldung);
     fetch(url, { method: "POST", body: JSON.stringify({
-      vorname: d.vorname, nachname: d.nachname, mail: d.mail, telefon: d.telefon || "", adresse: d.adresse, ort: d.ort,
+      anrede: d.anrede, vorname: d.vorname, nachname: d.nachname, mail: d.mail, telefon: d.telefon || "", adresse: d.adresse, ort: d.ort,
       betrag: d.betrag, bezahlung: d.bezahlung, nachricht: d.nachricht || "", newsletter: !!d.newsletter, website: d.website || ""
     }) })
       .then((r) => r.json())
@@ -1118,7 +1138,7 @@ function sendeClubkarte(e) {
   }
   /* MailerLite: eigene Felder adresse, ort, betrag, nachricht */
   sendeMailerLite(url, {
-    email: d.mail, name: d.vorname, last_name: d.nachname,
+    email: d.mail, name: d.vorname, last_name: d.nachname, anrede: d.anrede,
     phone: d.telefon || "", adresse: d.adresse, ort: d.ort, betrag: d.betrag, bezahlung: d.bezahlung, nachricht: d.nachricht || ""
   }, formularSendet(f, meldung), KONTAKT.clubkarte_formular_danke || tx("ckDanke"));
 }
@@ -1245,6 +1265,17 @@ function oeffne(p) {
     const weg = (e) => { const z = e.target.closest(".zeile"); if (z) z.classList.remove("fehlt"); };
     ck.addEventListener("input", weg);
     ck.addEventListener("change", weg);
+    /* Betrag und Mail-Wiederholung gleich beim Verlassen des Felds prüfen */
+    ck.addEventListener("focusout", (e) => {
+      const n = e.target.name;
+      if (!["betrag", "mail2"].includes(n) || !e.target.value.trim()) return;
+      const d = Object.fromEntries([...new FormData(ck)].map(([k, v]) => [k, String(v).trim()]));
+      const x = clubkarteFehlt(d).find((y) => y[0] === n);
+      const meldung = $("#ck-meldung");
+      e.target.closest(".zeile").classList.toggle("fehlt", !!x);
+      if (x) { meldung.classList.add("ck-fehler"); meldung.textContent = x[2]; }
+      else if (meldung.classList.contains("ck-fehler")) { meldung.classList.remove("ck-fehler"); meldung.textContent = ""; }
+    });
   }
 }
 
