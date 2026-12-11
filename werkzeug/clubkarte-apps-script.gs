@@ -14,7 +14,8 @@
  * Was passiert bei einer Bestellung:
  * - Erste freie Zeile unter dem letzten Eintrag (vorbereitete leere Zeilen werden benutzt,
  *   die Summenzeile bleibt unten).
- * - Kartennummer: nächste freie Nummer ab 100 (1–99 vergebt ihr persönlich).
+ * - Kartennummer: kleinste freie Nummer ab 100 (1–99 vergebt ihr persönlich; Gegengeschäfte
+ *   tragt ihr von Hand ab 200 abwärts ein, Bezahlung «Gegengeschäft», ohne Mail/Rechnung).
  * - Quelle «online», Datum, Adresse, Ort, Betrag, Bezahlung (Rechnung/Bar), Nachricht, Newsletter ja/nein.
  * - Fehlende Spalten werden rechts angehängt; die Reihenfolge der Spalten darf man ändern
  *   (gefunden wird über die Überschrift).
@@ -301,9 +302,13 @@ function spaltenSicherstellen(blatt, kopf) {
 function naechsteNummer(blatt, kopfZeile, spalte) {
   const letzte = blatt.getLastRow();
   if (letzte <= kopfZeile) return ERSTE_ONLINE_NUMMER;
-  const werte = blatt.getRange(kopfZeile + 1, spalte, letzte - kopfZeile, 1).getValues()
-    .map((r) => parseInt(r[0], 10)).filter((x) => !isNaN(x) && x >= ERSTE_ONLINE_NUMMER);
-  return werte.length ? Math.max.apply(null, werte) + 1 : ERSTE_ONLINE_NUMMER;
+  /* kleinste freie Nummer ab 100: Online-Karten zählen von 100 aufwärts, Gegengeschäfte von Hand von 200 abwärts */
+  const vergeben = {};
+  blatt.getRange(kopfZeile + 1, spalte, letzte - kopfZeile, 1).getValues()
+    .forEach((r) => { const x = parseInt(r[0], 10); if (!isNaN(x)) vergeben[x] = true; });
+  let n = ERSTE_ONLINE_NUMMER;
+  while (vergeben[n]) n++;
+  return n;
 }
 
 /* Zeile direkt unter dem letzten Eintrag mit Mailadresse: ist sie leer (vorbereitete Tabellenzeile),
