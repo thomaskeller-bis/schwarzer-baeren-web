@@ -1059,13 +1059,13 @@ function clubkarteHtml() {
       </div>`;
 }
 /* Bezahlung: Wahl im Formular (Rechnung oder bar). Twint folgt später:
-   sobald im CMS unter Kontakt «zahlung_twint» (Link) steht, erscheint er hier statt «folgt bald». */
+   sobald im CMS unter Kontakt «zahlung_twint» (Link) steht, erscheint er hier. Ohne Eintrag: nichts. */
 function clubkarteZahlungHtml() {
   const K = KONTAKT;
   if (K.zahlung_twint) return `<p class="mono nl-klein">Twint: ${/^https?:/.test(K.zahlung_twint)
     ? `<a href="${esc(K.zahlung_twint)}" target="_blank" rel="noopener">${EN ? "Pay with Twint" : "Mit Twint bezahlen"}</a>`
     : esc(K.zahlung_twint)}</p>`;
-  return `<p class="mono nl-klein">${tx("ckTwintBald")}</p>`;
+  return ""; // Twint noch nicht (vielleicht später): kein Hinweis
 }
 /* Stand an der Adväntsgass: Hinweis bei «Bar» bis und mit 23.12.2026 */
 function standOffen() {
