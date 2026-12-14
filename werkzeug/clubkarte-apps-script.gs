@@ -217,6 +217,32 @@ function tabelleGestalten() {
 /* alter Menüname (falls noch irgendwo verknüpft) */
 function tabelleEinrichten() { tabelleGestalten(); }
 
+/* Formeln schreiben: Je nach Ländereinstellung der Tabelle trennt Google mit «,» oder «;»
+   (und Spalten in {…} mit «,» oder «\»). Wir schreiben mit «,» und wandeln bei Bedarf um. */
+let STRICHPUNKT = null;
+function formel(zelle, f) {
+  if (STRICHPUNKT === null) {
+    const probe = zelle.getSheet().getRange(zelle.getSheet().getMaxRows(), 1);
+    const alt = probe.getFormula() || probe.getValue();
+    probe.setFormula('=MAX(1,2)');
+    SpreadsheetApp.flush();
+    STRICHPUNKT = probe.getValue() !== 2;
+    if (alt === '' || alt === null) probe.clearContent(); else if (String(alt).charAt(0) === '=') probe.setFormula(alt); else probe.setValue(alt);
+  }
+  if (STRICHPUNKT) {
+    let aus = '', tiefe = 0, text = false;
+    for (const ch of f) {
+      if (ch === '"') text = !text;
+      if (!text && ch === '{') tiefe++;
+      if (!text && ch === '}') tiefe--;
+      aus += (!text && ch === ',') ? (tiefe > 0 ? '\\' : ';') : ch;
+    }
+    f = aus;
+  }
+  zelle.setFormula(f);
+  return zelle;
+}
+
 function gestalten() {
   const ss = SpreadsheetApp.getActive();
   const blatt = kartenBlatt();
@@ -306,7 +332,7 @@ function gestalten() {
   blatt.getRange(summe, 1, 1, breite).clearContent();
   [SP.anzahl, SP.betrag].forEach((k) => {
     const c = buchstabe(k);
-    blatt.getRange(summe, sp[k]).setFormula(`=SUM(OFFSET(${c}$${h + 1},0,0,ROW()-${h + 1},1))`);
+    formel(blatt.getRange(summe, sp[k]), `=SUM(OFFSET(${c}$${h + 1},0,0,ROW()-${h + 1},1))`);
   });
 
   /* 8. Gestaltung */
@@ -339,7 +365,7 @@ function gestalten() {
     .setBorder(true, null, null, null, null, null, '#222222', SpreadsheetApp.BorderStyle.SOLID_MEDIUM);
 
   const masse = {
-    [SP.nummer]: 55, [SP.vorname]: 110, [SP.name]: 120, [SP.betrag]: 95, [SP.bezahlung]: 115, [SP.gegenleistung]: 200,
+    [SP.nummer]: 75, [SP.vorname]: 110, [SP.name]: 120, [SP.betrag]: 95, [SP.bezahlung]: 115, [SP.gegenleistung]: 200,
     [SP.bezahlt]: 140, [SP.kasse]: 150, [SP.bereit]: 140, [SP.uebergeben]: 100, [SP.mail]: 210, [SP.telefon]: 125,
     [SP.quelle]: 85, [SP.datum]: 120, [SP.notiz]: 320
   };
@@ -422,7 +448,7 @@ function uebersichtBauen(ss, blatt, sp, h) {
      'Was davon noch übrig ist, zeigt gastronovi: Backoffice → Kunden → Kundenkarten → «Summe Guthaben».', '', '']
   ];
   u.getRange(1, 1, zeilen.length, 3).setValues(zeilen.map((r) => r.map((v) => (String(v).charAt(0) === '=' ? '' : v))));
-  zeilen.forEach((r, i) => r.forEach((v, j) => { if (String(v).charAt(0) === '=') u.getRange(i + 1, j + 1).setFormula(v); }));
+  zeilen.forEach((r, i) => r.forEach((v, j) => { if (String(v).charAt(0) === '=') formel(u.getRange(i + 1, j + 1), v); }));
 
   u.getRange('A:Z').setFontFamily('Arial').setFontSize(10).setVerticalAlignment('middle');
   u.getRange('A1').setFontSize(15).setFontWeight('bold');
@@ -437,11 +463,11 @@ function uebersichtBauen(ss, blatt, sp, h) {
 
   /* Listen: Gegengeschäfte und noch nicht bezahlt */
   const L = (k) => c(k);
-  const liste = (zeile, spalte, titel, kopf, formel) => {
+  const liste = (zeile, spalte, titel, kopf, f) => {
     u.getRange(zeile, spalte).setValue(titel).setFontWeight('bold').setFontSize(12);
     u.getRange(zeile + 1, spalte, 1, kopf.length).setValues([kopf]).setFontWeight('bold')
       .setBorder(null, null, true, null, null, null, '#222222', SpreadsheetApp.BorderStyle.SOLID_MEDIUM);
-    u.getRange(zeile + 2, spalte).setFormula(formel);
+    formel(u.getRange(zeile + 2, spalte), f);
   };
   liste(15, 1, 'Gegengeschäfte', ['Nr.', 'Vorname', 'Name', 'CHF', 'Gegenleistung', 'Übergeben am'],
     `=IFERROR(SORT(FILTER({${L(SP.nummer)},${L(SP.vorname)},${L(SP.name)},${L(SP.betrag)},${L(SP.gegenleistung)},${L(SP.uebergeben)}},${Z}="Gegengeschäft",${N}<>""),1,FALSE),"keine")`);
