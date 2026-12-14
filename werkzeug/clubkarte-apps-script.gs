@@ -66,15 +66,39 @@ const KONTO = {
   iban: 'CH5000770255940092001',
   name: 'Bär im Schafspelz GmbH', strasse: 'Sperrstrasse', nr: '91', plz: '4057', ort: 'Basel', land: 'CH'
 };
-const BLATT = '';                     // leer = erstes Blatt der Tabelle
+const BLATT = 'Karten';               // Blatt mit den Karten (fehlt es, gilt das erste Blatt)
+const INTERESSENTEN = 'Interessenten';  // Leute ohne Karte (von «Tabelle gestalten» verschoben)
+const UEBERSICHT = 'Übersicht';         // Zahlen und Gegengeschäfte, rechnet automatisch
+const LEERZEILEN = 10;                  // so viele leere Zeilen über der Summenzeile hält «Tabelle gestalten» frei
 
 // Überschriften in der Tabelle (so wie sie dort stehen)
 const SP = {
   nummer: 'Kartennummer', name: 'Name', vorname: 'Vorname', mail: 'Mailadresse', telefon: 'Telefonnummer',
   adresse: 'Adresse', ort: 'PLZ/Ort', betrag: 'Betrag (CHF)', anzahl: 'Anzahl Karten/Personen',
   notiz: 'Notiz', quelle: 'Quelle', datum: 'Bestellt am', newsletter: 'Newsletter', bezahlung: 'Bezahlung',
-  anrede: 'Anrede', mailStatus: 'Mail an Gast', rechnung: 'Rechnung (PDF)', bereit: 'Mail Karte bereit', uebergeben: 'Übergeben am'
+  anrede: 'Anrede', mailStatus: 'Mail an Gast', rechnung: 'Rechnung (PDF)', bereit: 'Mail Karte bereit', uebergeben: 'Übergeben am',
+  bezahlt: 'Bezahlt (Datum, wie)', kasse: 'In Kasse erfasst (Datum, wer)', gegenleistung: 'Gegenleistung'
 };
+
+/* Reihenfolge der Spalten nach «Tabelle gestalten»: zuerst das Wichtige, rechts eingeklappt das Technische */
+const REIHENFOLGE = [SP.nummer, SP.vorname, SP.name, SP.betrag, SP.bezahlung, SP.gegenleistung, SP.bezahlt, SP.kasse,
+  SP.bereit, SP.uebergeben, SP.mail, SP.telefon, SP.quelle, SP.datum, SP.notiz];
+const TECHNIK = [SP.anzahl, SP.anrede, SP.adresse, SP.ort, SP.newsletter, SP.mailStatus, SP.rechnung];
+
+function kartenBlatt() {
+  const ss = SpreadsheetApp.getActive();
+  return ss.getSheetByName(BLATT) || ss.getSheets()[0];
+}
+
+/* Menüpunkte arbeiten nur im Blatt «Karten» */
+function imKartenBlatt() {
+  const blatt = kartenBlatt();
+  if (SpreadsheetApp.getActiveSheet().getSheetId() !== blatt.getSheetId()) {
+    SpreadsheetApp.getUi().alert('Bitte im Blatt «' + blatt.getName() + '» die Zeile(n) markieren.');
+    return null;
+  }
+  return blatt;
+}
 
 function doPost(e) {
   const lock = LockService.getScriptLock();
@@ -86,7 +110,7 @@ function doPost(e) {
     const fehler = pruefen(d);
     if (fehler) return antwort({ ok: false, fehler });
 
-    const blatt = BLATT ? SpreadsheetApp.getActive().getSheetByName(BLATT) : SpreadsheetApp.getActive().getSheets()[0];
+    const blatt = kartenBlatt();
     const kopf = kopfzeile(blatt);
     const spalten = spaltenSicherstellen(blatt, kopf);
     const nummer = naechsteNummer(blatt, kopf.zeile, spalten[SP.nummer]);
@@ -133,7 +157,7 @@ function onOpen() {
     .addItem('Mail: Karte liegt bereit', 'karteBereitMail')
     .addItem('Karte übergeben (heute)', 'karteUebergeben')
     .addSeparator()
-    .addItem('Tabelle einrichten (Farben, Kopfzeile)', 'tabelleEinrichten')
+    .addItem('Tabelle gestalten (Layout, Übersicht)', 'tabelleGestalten')
     .addToUi();
 }
 
@@ -149,7 +173,8 @@ function markierteZeilen(blatt, kopfZeile) {
 /* Datum der Übergabe eintragen → Zeile wird grün */
 function karteUebergeben() {
   const ui = SpreadsheetApp.getUi();
-  const blatt = SpreadsheetApp.getActiveSheet();
+  const blatt = imKartenBlatt();
+  if (!blatt) return;
   const kopf = kopfzeile(blatt);
   const spalten = spaltenSicherstellen(blatt, kopf);
   const liste = markierteZeilen(blatt, kopf.zeile).filter((z) => blatt.getRange(z, spalten[SP.nummer]).getValue() !== '');
@@ -157,41 +182,286 @@ function karteUebergeben() {
   const namen = liste.map((z) => `Nr. ${blatt.getRange(z, spalten[SP.nummer]).getValue()} – ${blatt.getRange(z, spalten[SP.vorname]).getValue()} ${blatt.getRange(z, spalten[SP.name]).getValue()}`);
   if (ui.alert('Clubkarte', 'Als heute übergeben eintragen?\n\n' + namen.join('\n'), ui.ButtonSet.YES_NO) !== ui.Button.YES) return;
   const heute = Utilities.formatDate(new Date(), 'Europe/Zurich', 'dd.MM.yyyy');
-  liste.forEach((z) => blatt.getRange(z, spalten[SP.uebergeben]).setValue(heute));
+  liste.forEach((z) => {
+    blatt.getRange(z, spalten[SP.uebergeben]).setValue(heute);
+    /* bar: bezahlt bei der Übergabe (wenn noch nichts eingetragen ist) */
+    const bez = String(blatt.getRange(z, spalten[SP.bezahlung]).getValue()).trim();
+    const bezahlt = blatt.getRange(z, spalten[SP.bezahlt]);
+    if (!String(bezahlt.getValue()).trim() && (bez === 'Bar' || bez === '')) bezahlt.setValue(heute + ', bar');
+  });
 }
 
-/* Einmal ausführen: Kopfzeile gestalten und fixieren, Farben als bedingte Formatierung */
-function tabelleEinrichten() {
-  const blatt = SpreadsheetApp.getActiveSheet();
+/* Menü «Tabelle gestalten»: ordnet und gestaltet das Blatt «Karten», verschiebt Interessenten ohne Karte
+   ins Blatt «Interessenten» und baut das Blatt «Übersicht» (Zahlen, Gegengeschäfte, offene Zahlungen) neu.
+   Darf beliebig oft laufen. Vorher wird immer eine Sicherungskopie (ausgeblendetes Blatt) angelegt.
+   Was gleich bleibt: Überschriften (Formular, Skript und Yardmaster finden die Spalten darüber),
+   die Kopfzeile in Zeile 3 und die Summenzeile (SUM-Formeln in «Anzahl» und «Betrag», sonst leer). */
+function tabelleGestalten() {
+  const ui = SpreadsheetApp.getUi();
+  const frage = 'Tabelle neu gestalten?\n\n' +
+    '• Vorher wird eine Sicherungskopie angelegt (ausgeblendetes Blatt «Sicherung …»).\n' +
+    '• Interessenten ohne Kartennummer und ohne Betrag kommen ins Blatt «Interessenten».\n' +
+    '• Das Blatt «Übersicht» wird neu berechnet.';
+  if (ui.alert('Clubkarte', frage, ui.ButtonSet.YES_NO) !== ui.Button.YES) return;
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);                       // keine Bestellung gleichzeitig
+  let bericht;
+  try {
+    bericht = gestalten();
+  } finally {
+    lock.releaseLock();
+  }
+  ui.alert('Clubkarte', bericht, ui.ButtonSet.OK);
+}
+
+/* alter Menüname (falls noch irgendwo verknüpft) */
+function tabelleEinrichten() { tabelleGestalten(); }
+
+function gestalten() {
+  const ss = SpreadsheetApp.getActive();
+  const blatt = kartenBlatt();
+  const jetzt = Utilities.formatDate(new Date(), 'Europe/Zurich', 'dd.MM.yyyy HH.mm.ss');
+
+  /* 1. Sicherung */
+  blatt.copyTo(ss).setName('Sicherung ' + jetzt).hideSheet();
+
+  /* 2. Name und Position */
+  if (blatt.getName() !== BLATT) blatt.setName(BLATT);
+  ss.setActiveSheet(blatt);
+  ss.moveActiveSheet(1);
+
   const kopf = kopfzeile(blatt);
-  const spalten = spaltenSicherstellen(blatt, kopf);
-  const breite = blatt.getLastColumn();
-  blatt.setFrozenRows(kopf.zeile);
-  blatt.getRange(kopf.zeile, 1, 1, breite).setFontWeight('bold').setBackground('#eeeeee').setWrap(true).setVerticalAlignment('bottom');
-  [SP.bezahlung, SP.mailStatus, SP.rechnung, SP.bereit, SP.uebergeben, SP.datum].forEach((k) => blatt.setColumnWidth(spalten[k], 150));
-  const erste = kopf.zeile + 1;
-  const bereich = blatt.getRange(erste, 1, blatt.getMaxRows() - kopf.zeile, breite);
-  const sp = (k) => blatt.getRange(erste, spalten[k]).getA1Notation().replace(/\d+$/, '');   // Spaltenbuchstabe
-  const gruen = `=LEN($${sp(SP.uebergeben)}${erste})>0`;
-  const gelb = `=LEN($${sp(SP.bereit)}${erste})>0`;
-  const eigene = [gruen, gelb];
-  const regeln = blatt.getConditionalFormatRules().filter((r) => {
-    const b = r.getBooleanCondition();
-    const f = b && b.getCriteriaValues && b.getCriteriaValues()[0];
-    return eigene.indexOf(f) < 0;                     // eigene alte Regeln ersetzen, fremde behalten
+  const h = kopf.zeile;
+
+  /* 3. Spalten ordnen */
+  spaltenSicherstellen(blatt, kopf);
+  const ordnung = REIHENFOLGE.concat(TECHNIK);
+  ordnung.forEach((name, i) => {
+    const ist = spaltenSicherstellen(blatt, kopf)[name];
+    if (ist !== i + 1) blatt.moveColumns(blatt.getRange(1, ist, blatt.getMaxRows(), 1), i + 1);
   });
-  regeln.unshift(
-    SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied(gruen).setBackground('#d9ead3').setRanges([bereich]).build(),
-    SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied(gelb).setBackground('#fff2cc').setRanges([bereich]).build()
-  );
-  blatt.setConditionalFormatRules(regeln);
-  SpreadsheetApp.getUi().alert('Tabelle eingerichtet: gelb = Mail «Karte liegt bereit» gesendet, grün = übergeben.');
+  const sp = spaltenSicherstellen(blatt, kopf);
+  const breite = blatt.getLastColumn();
+  const buchstabe = (k) => blatt.getRange(1, sp[k]).getA1Notation().replace(/\d+$/, '');
+
+  /* 4. Summenzeile finden (letzte Zeile mit SUM-Formel in «Anzahl» oder «Betrag») */
+  let summe = 0;
+  const letzte = blatt.getLastRow();
+  if (letzte > h) {
+    const fa = blatt.getRange(h + 1, sp[SP.anzahl], letzte - h, 1).getFormulas();
+    const fb = blatt.getRange(h + 1, sp[SP.betrag], letzte - h, 1).getFormulas();
+    for (let i = fa.length - 1; i >= 0; i--) {
+      if (/SUM/i.test(fa[i][0]) || /SUM/i.test(fb[i][0])) { summe = h + 1 + i; break; }
+    }
+  }
+  if (!summe) {                                 // keine Summenzeile: unter den Daten anlegen
+    let lz = h;
+    if (letzte > h) {
+      const w = blatt.getRange(h + 1, 1, letzte - h, breite).getValues();
+      w.forEach((r, i) => { if (r.some((v) => String(v).trim() !== '')) lz = h + 1 + i; });
+    }
+    summe = lz + 1;
+  }
+
+  /* 5. Interessenten (ohne Nummer und ohne Betrag) verschieben */
+  let verschoben = 0, doppelt = 0;
+  if (summe > h + 1) {
+    const werte = blatt.getRange(h + 1, 1, summe - h - 1, breite).getValues();
+    const titel = blatt.getRange(h, 1, 1, breite).getValues()[0];
+    const v = (r, k) => String(r[sp[k] - 1]).trim();
+    const kartenMails = werte.filter((r) => v(r, SP.nummer) !== '').map((r) => v(r, SP.mail).toLowerCase()).filter(Boolean);
+    const weg = [];
+    werte.forEach((r, i) => {
+      if (v(r, SP.nummer) === '' && v(r, SP.betrag) === '' && (v(r, SP.name) || v(r, SP.mail))) weg.push({ zeile: h + 1 + i, r });
+    });
+    if (weg.length) {
+      let ib = ss.getSheetByName(INTERESSENTEN);
+      if (!ib) {
+        ib = ss.insertSheet(INTERESSENTEN);
+        ib.getRange(1, 1, 1, breite).setValues([titel]).setFontWeight('bold').setBackground('#f3f3f3').setWrap(true);
+        ib.setFrozenRows(1);
+      }
+      weg.forEach((x) => {
+        if (kartenMails.indexOf(v(x.r, SP.mail).toLowerCase()) >= 0) { doppelt++; return; }   // hat schon eine Karte
+        ib.appendRow(x.r);
+        verschoben++;
+      });
+      weg.slice().reverse().forEach((x) => blatt.deleteRow(x.zeile));
+      summe -= weg.length;
+    }
+  }
+
+  /* 6. genug leere Zeilen über der Summenzeile */
+  let leer = 0;
+  if (summe > h + 1) {
+    const w = blatt.getRange(h + 1, 1, summe - h - 1, breite).getValues();
+    for (let i = w.length - 1; i >= 0 && w[i].every((x) => String(x).trim() === ''); i--) leer++;
+  }
+  if (leer < LEERZEILEN) {
+    blatt.insertRowsBefore(summe, LEERZEILEN - leer);
+    summe += LEERZEILEN - leer;
+  }
+
+  /* 7. Summenzeile: nur «Anzahl» und «Betrag» (so erkennt sie der Yardmaster), Bereich wächst mit */
+  blatt.getRange(summe, 1, 1, breite).clearContent();
+  [SP.anzahl, SP.betrag].forEach((k) => {
+    const c = buchstabe(k);
+    blatt.getRange(summe, sp[k]).setFormula(`=SUM(OFFSET(${c}$${h + 1},0,0,ROW()-${h + 1},1))`);
+  });
+
+  /* 8. Gestaltung */
+  const daten = blatt.getRange(h + 1, 1, summe - h - 1, breite);
+  const alles = blatt.getRange(1, 1, blatt.getMaxRows(), breite);
+  alles.setFontFamily('Arial').setFontSize(10).setVerticalAlignment('middle').setBorder(false, false, false, false, false, false);
+  blatt.setHiddenGridlines(true);
+
+  blatt.getRange(1, 1).setValue('Clubkarten').setFontSize(15).setFontWeight('bold');
+  blatt.getRange(2, 1).setValue('Neue Karten kommen von selbst (Webseite, Slack #club-karte). Über der Summenzeile immer ein paar leere Zeilen lassen. Zahlen und Gegengeschäfte: Blatt «Übersicht».')
+    .setFontColor('#777777').setFontSize(9).setWrap(false);
+  blatt.setRowHeight(1, 30);
+
+  blatt.getRange(h, 1, 1, breite).setFontWeight('bold').setBackground('#f3f3f3').setWrap(true)
+    .setHorizontalAlignment('left').setVerticalAlignment('bottom')
+    .setBorder(null, null, true, null, null, null, '#222222', SpreadsheetApp.BorderStyle.SOLID_MEDIUM);
+  blatt.setRowHeight(h, 42);
+  blatt.setFrozenRows(h);
+  blatt.setFrozenColumns(3);
+
+  daten.setFontWeight('normal').setBackground(null).setWrap(false).setHorizontalAlignment('left')
+    .setBorder(null, null, null, null, null, true, '#e3e3e3', SpreadsheetApp.BorderStyle.SOLID);
+  blatt.getRange(h + 1, sp[SP.nummer], summe - h - 1, 1).setHorizontalAlignment('center').setNumberFormat('0');
+  blatt.getRange(h + 1, sp[SP.betrag], summe - h, 1).setHorizontalAlignment('right').setNumberFormat('"CHF "#,##0');
+  blatt.getRange(h + 1, sp[SP.anzahl], summe - h, 1).setHorizontalAlignment('center');
+  blatt.getRange(h + 1, sp[SP.notiz], summe - h - 1, 1).setWrap(true);
+  blatt.getRange(h + 1, sp[SP.gegenleistung], summe - h - 1, 1).setWrap(true);
+
+  blatt.getRange(summe, 1, 1, breite).setFontWeight('bold').setBackground('#f3f3f3')
+    .setBorder(true, null, null, null, null, null, '#222222', SpreadsheetApp.BorderStyle.SOLID_MEDIUM);
+
+  const masse = {
+    [SP.nummer]: 55, [SP.vorname]: 110, [SP.name]: 120, [SP.betrag]: 95, [SP.bezahlung]: 115, [SP.gegenleistung]: 200,
+    [SP.bezahlt]: 140, [SP.kasse]: 150, [SP.bereit]: 140, [SP.uebergeben]: 100, [SP.mail]: 210, [SP.telefon]: 125,
+    [SP.quelle]: 85, [SP.datum]: 120, [SP.notiz]: 320
+  };
+  Object.keys(masse).forEach((k) => blatt.setColumnWidth(sp[k], masse[k]));
+  TECHNIK.forEach((k) => blatt.setColumnWidth(sp[k], 130));
+
+  /* Auswahlliste «Bezahlung» (andere Werte bleiben erlaubt, nur mit Hinweis) */
+  blatt.getRange(h + 1, sp[SP.bezahlung], summe - h - 1, 1).setDataValidation(
+    SpreadsheetApp.newDataValidation().requireValueInList(['Rechnung', 'Bar', 'Gegengeschäft'], true).setAllowInvalid(true).build());
+
+  /* technische Spalten rechts einklappen */
+  const erste = REIHENFOLGE.length + 1;
+  let gruppe = null;
+  try { gruppe = blatt.getColumnGroup(erste, 1); } catch (x) { gruppe = null; }
+  if (!gruppe) {
+    blatt.getRange(1, erste, 1, TECHNIK.length).shiftColumnGroupDepth(1);
+    try { gruppe = blatt.getColumnGroup(erste, 1); } catch (x) { gruppe = null; }
+  }
+  if (gruppe) gruppe.collapse();
+
+  /* Farben (bedingte Formatierung): neu aufbauen */
+  const z = h + 1;
+  const ref = (k) => `$${buchstabe(k)}${z}`;
+  const spalte = (k) => blatt.getRange(z, sp[k], summe - z, 1);
+  const zeilen = blatt.getRange(z, 1, summe - z, breite);
+  const regel = (formel, farbe, bereiche, schrift) => {
+    let r = SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied(formel).setBackground(farbe).setRanges(bereiche);
+    if (schrift) r = r.setFontColor(schrift);
+    return r.build();
+  };
+  blatt.setConditionalFormatRules([
+    regel(`=${ref(SP.bezahlung)}="Gegengeschäft"`, '#ece4f5', [spalte(SP.bezahlung), spalte(SP.gegenleistung)], '#4b2a7a'),
+    regel(`=OR(LEFT(${ref(SP.mailStatus)},6)="FEHLER",LEFT(${ref(SP.mailStatus)},5)="NICHT")`, '#f4cccc', [spalte(SP.nummer), spalte(SP.mailStatus)]),
+    regel(`=LEN(${ref(SP.uebergeben)})>0`, '#d9ead3', [zeilen]),
+    regel(`=LEN(${ref(SP.bereit)})>0`, '#fff2cc', [zeilen])
+  ]);
+
+  /* 9. Übersicht */
+  uebersichtBauen(ss, blatt, sp, h);
+  const ib = ss.getSheetByName(INTERESSENTEN);
+  if (ib) { ss.setActiveSheet(ib); ss.moveActiveSheet(3); }
+  ss.setActiveSheet(blatt);
+
+  return 'Fertig.\n\n' +
+    `• Sicherung: Blatt «Sicherung ${jetzt}» (ausgeblendet)\n` +
+    `• Interessenten verschoben: ${verschoben}` + (doppelt ? `, ${doppelt} doppelt (hat schon eine Karte) entfernt` : '') + '\n' +
+    `• Summenzeile: Zeile ${summe}, darüber ${LEERZEILEN} leere Zeilen frei\n` +
+    '• Technische Spalten rechts eingeklappt (+ über den Spalten zum Aufklappen)\n' +
+    '• Farben: grün = übergeben, gelb = «Karte liegt bereit», violett = Gegengeschäft, rot = Mail-Fehler';
+}
+
+/* Blatt «Übersicht»: alles Formeln, rechnet laufend aus «Karten» */
+function uebersichtBauen(ss, blatt, sp, h) {
+  let u = ss.getSheetByName(UEBERSICHT);
+  if (!u) u = ss.insertSheet(UEBERSICHT);
+  u.clear();
+  u.clearConditionalFormatRules();
+  ss.setActiveSheet(u);
+  ss.moveActiveSheet(2);
+  u.setHiddenGridlines(true);
+
+  const name = "'" + blatt.getName() + "'!";
+  const c = (k) => { const b = blatt.getRange(1, sp[k]).getA1Notation().replace(/\d+$/, ''); return `${name}${b}${h + 1}:${b}`; };
+  const N = c(SP.nummer), B = c(SP.betrag), Z = c(SP.bezahlung), P = c(SP.bezahlt);
+
+  const zeilen = [
+    ['Clubkarte – Übersicht', '', ''],
+    ['Rechnet von selbst aus dem Blatt «' + blatt.getName() + '». Bitte hier nichts von Hand ändern.', '', ''],
+    ['', '', ''],
+    ['', 'Karten', 'CHF'],
+    ['Karten ausgegeben', `=COUNTIFS(${N},"<>")`, `=SUMIFS(${B},${N},"<>")`],
+    ['Verkauft (Rechnung, bar)', `=COUNTIFS(${N},"<>",${Z},"<>Gegengeschäft")`, `=SUMIFS(${B},${N},"<>",${Z},"<>Gegengeschäft")`],
+    ['   davon bezahlt', `=COUNTIFS(${N},"<>",${Z},"<>Gegengeschäft",${P},"<>")`, `=SUMIFS(${B},${N},"<>",${Z},"<>Gegengeschäft",${P},"<>")`],
+    ['   davon noch nicht bezahlt', '=B6-B7', '=C6-C7'],
+    ['Gegengeschäfte', `=COUNTIFS(${N},"<>",${Z},"Gegengeschäft")`, `=SUMIFS(${B},${N},"<>",${Z},"Gegengeschäft")`],
+    ['   davon Betrag noch offen', `=COUNTIFS(${N},"<>",${Z},"Gegengeschäft",${B},"")`, ''],
+    ['', '', ''],
+    ['Ausgegebenes Guthaben (= Schuld)', '', '=C7+C9'],
+    ['Bezahlte Karten und Gegengeschäfte. Solange die Karteninhaber das Guthaben nicht konsumiert haben, schulden wir es ihnen. ' +
+     'Was davon noch übrig ist, zeigt gastronovi: Backoffice → Kunden → Kundenkarten → «Summe Guthaben».', '', '']
+  ];
+  u.getRange(1, 1, zeilen.length, 3).setValues(zeilen.map((r) => r.map((v) => (String(v).charAt(0) === '=' ? '' : v))));
+  zeilen.forEach((r, i) => r.forEach((v, j) => { if (String(v).charAt(0) === '=') u.getRange(i + 1, j + 1).setFormula(v); }));
+
+  u.getRange('A:Z').setFontFamily('Arial').setFontSize(10).setVerticalAlignment('middle');
+  u.getRange('A1').setFontSize(15).setFontWeight('bold');
+  u.getRange('A2').setFontColor('#777777').setFontSize(9);
+  u.getRange('A4:C4').setFontWeight('bold').setBorder(null, null, true, null, null, null, '#222222', SpreadsheetApp.BorderStyle.SOLID_MEDIUM);
+  u.getRange('B4:C12').setHorizontalAlignment('right');
+  u.getRange('C5:C12').setNumberFormat('"CHF "#,##0');
+  u.getRange('A9:C9').setBackground('#ece4f5');
+  u.getRange('A12:C12').setFontWeight('bold').setBorder(true, null, null, null, null, null, '#222222', SpreadsheetApp.BorderStyle.SOLID_MEDIUM);
+  u.getRange('A13:F13').merge().setWrap(true).setFontColor('#555555').setFontSize(9).setVerticalAlignment('top');
+  u.setRowHeight(13, 34);
+
+  /* Listen: Gegengeschäfte und noch nicht bezahlt */
+  const L = (k) => c(k);
+  const liste = (zeile, spalte, titel, kopf, formel) => {
+    u.getRange(zeile, spalte).setValue(titel).setFontWeight('bold').setFontSize(12);
+    u.getRange(zeile + 1, spalte, 1, kopf.length).setValues([kopf]).setFontWeight('bold')
+      .setBorder(null, null, true, null, null, null, '#222222', SpreadsheetApp.BorderStyle.SOLID_MEDIUM);
+    u.getRange(zeile + 2, spalte).setFormula(formel);
+  };
+  liste(15, 1, 'Gegengeschäfte', ['Nr.', 'Vorname', 'Name', 'CHF', 'Gegenleistung', 'Übergeben am'],
+    `=IFERROR(SORT(FILTER({${L(SP.nummer)},${L(SP.vorname)},${L(SP.name)},${L(SP.betrag)},${L(SP.gegenleistung)},${L(SP.uebergeben)}},${Z}="Gegengeschäft",${N}<>""),1,FALSE),"keine")`);
+  liste(15, 8, 'Noch nicht bezahlt', ['Nr.', 'Vorname', 'Name', 'CHF', 'Bezahlung', 'Bestellt am'],
+    `=IFERROR(SORT(FILTER({${L(SP.nummer)},${L(SP.vorname)},${L(SP.name)},${L(SP.betrag)},${L(SP.bezahlung)},${L(SP.datum)}},${Z}<>"Gegengeschäft",${P}="",${N}<>""),1,TRUE),"keine")`);
+  u.getRange('D17:D200').setNumberFormat('"CHF "#,##0').setHorizontalAlignment('right');
+  u.getRange('K17:K200').setNumberFormat('"CHF "#,##0').setHorizontalAlignment('right');
+  u.getRange('A17:A200').setHorizontalAlignment('center');
+  u.getRange('H17:H200').setHorizontalAlignment('center');
+
+  [[1, 230], [2, 90], [3, 110], [4, 90], [5, 200], [6, 100], [7, 30], [8, 50], [9, 100], [10, 110], [11, 90], [12, 100], [13, 120]]
+    .forEach(([s, b]) => u.setColumnWidth(s, b));
+  u.getRange('E17:E200').setWrap(true);
 }
 
 /* Mail «Deine Karte liegt bereit» an alle markierten Zeilen (nach Rückfrage), Datum in «Mail Karte bereit» */
 function karteBereitMail() {
   const ui = SpreadsheetApp.getUi();
-  const blatt = SpreadsheetApp.getActiveSheet();
+  const blatt = imKartenBlatt();
+  if (!blatt) return;
   const kopf = kopfzeile(blatt);
   const spalten = spaltenSicherstellen(blatt, kopf);
   const zeilen = markierteZeilen(blatt, kopf.zeile);
@@ -225,6 +495,10 @@ www.zumschwarzenbaeren.ch`;
     try {
       GmailApp.sendEmail(p.mail, `Deine Clubkarte Nr. ${p.nummer} liegt bereit`, text, opt);
       blatt.getRange(p.z, spalten[SP.bereit]).setValue('gesendet ' + Utilities.formatDate(new Date(), 'Europe/Zurich', 'dd.MM.yyyy HH:mm'));
+      /* die Mail sagt «Deine Zahlung ist angekommen»: bei Rechnung Zahlung eintragen, falls noch leer */
+      const bezahlt = blatt.getRange(p.z, spalten[SP.bezahlt]);
+      if (!String(bezahlt.getValue()).trim() && String(wert(p.z, SP.bezahlung)).trim() === 'Rechnung')
+        bezahlt.setValue(Utilities.formatDate(new Date(), 'Europe/Zurich', 'dd.MM.yyyy') + ', Überweisung');
       ok++;
     } catch (err) {
       blatt.getRange(p.z, spalten[SP.bereit]).setValue('FEHLER: ' + String(err && err.message || err).slice(0, 200));
