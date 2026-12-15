@@ -77,13 +77,16 @@ const SP = {
   adresse: 'Adresse', ort: 'PLZ/Ort', betrag: 'Betrag (CHF)', anzahl: 'Anzahl Karten/Personen',
   notiz: 'Notiz', quelle: 'Quelle', datum: 'Bestellt am', newsletter: 'Newsletter', bezahlung: 'Bezahlung',
   anrede: 'Anrede', mailStatus: 'Mail an Gast', rechnung: 'Rechnung (PDF)', bereit: 'Mail Karte bereit', uebergeben: 'Übergeben am',
-  bezahlt: 'Bezahlt (Datum, wie)', kasse: 'In Kasse erfasst (Datum, wer)', gegenleistung: 'Gegenleistung'
+  bezahlt: 'Bezahlt (Datum, wie)', kasse: 'In Kasse erfasst (Datum, wer)', gegenleistung: 'Gegenleistung',
+  zahlungMail: 'Mail Zahlung erhalten'
 };
+
+const WERKTAGE = 3;   // «Deine Karte ist in bis zu … Werktagen abholbereit»
 
 /* Reihenfolge der Spalten nach «Tabelle gestalten»: zuerst das Wichtige, rechts eingeklappt das Technische */
 const REIHENFOLGE = [SP.nummer, SP.vorname, SP.name, SP.betrag, SP.bezahlung, SP.gegenleistung, SP.bezahlt, SP.kasse,
   SP.bereit, SP.uebergeben, SP.mail, SP.telefon, SP.quelle, SP.datum, SP.notiz];
-const TECHNIK = [SP.anzahl, SP.anrede, SP.adresse, SP.ort, SP.newsletter, SP.mailStatus, SP.rechnung];
+const TECHNIK = [SP.anzahl, SP.anrede, SP.adresse, SP.ort, SP.newsletter, SP.mailStatus, SP.rechnung, SP.zahlungMail];
 
 function kartenBlatt() {
   const ss = SpreadsheetApp.getActive();
@@ -101,6 +104,7 @@ function imKartenBlatt() {
 }
 
 function doPost(e) {
+  if (e && e.parameter && e.parameter.k) return yardAufruf(e);   // Aufruf des Yardmasters (Schlüssel in der Adresse)
   const lock = LockService.getScriptLock();
   let neu = null;
   try {
@@ -154,6 +158,7 @@ function doPost(e) {
 /* Menü «Clubkarte» in der Tabelle */
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('Clubkarte')
+    .addItem('Mail: Zahlung erhalten', 'zahlungErhaltenMenue')
     .addItem('Mail: Karte liegt bereit', 'karteBereitMail')
     .addItem('Karte übergeben (heute)', 'karteUebergeben')
     .addSeparator()
@@ -494,7 +499,7 @@ function karteBereitMail() {
   const wert = (z, k) => blatt.getRange(z, spalten[k]).getValue();
   const liste = zeilen.map((z) => ({
     z, nummer: wert(z, SP.nummer), vorname: String(wert(z, SP.vorname)).trim(), anrede: String(wert(z, SP.anrede)).trim(), mail: String(wert(z, SP.mail)).trim(),
-    betrag: Number(wert(z, SP.betrag)) || 0, schon: wert(z, SP.bereit)
+    betrag: Number(wert(z, SP.betrag)) || 0, schon: wert(z, SP.bereit), gedankt: String(wert(z, SP.zahlungMail)).indexOf('gesendet') === 0
   })).filter((p) => p.mail && p.nummer);
   if (!liste.length) { ui.alert('Bitte zuerst die Zeile(n) mit Kartennummer und Mailadresse markieren.'); return; }
   const schon = liste.filter((p) => p.schon);
@@ -508,9 +513,12 @@ function karteBereitMail() {
   let ok = 0;
   liste.forEach((p) => {
     const guthaben = p.betrag ? `, dein Guthaben von CHF ${p.betrag.toFixed(2)} ist auf der Karte` : '';
+    const einstieg = p.gedankt
+      ? `Dein Guthaben${p.betrag ? ' von CHF ' + p.betrag.toFixed(2) : ''} ist jetzt auf der Karte. Wir freuen uns schon auf die Zeit, wenn im Bären wieder Leben einkehrt.`
+      : `Deine Zahlung ist angekommen${guthaben}. Vielen Dank für deine grosszügige Unterstützung, das hilft uns sehr. Wir freuen uns jetzt schon auf die Zeit, wenn im Bären wieder Leben einkehrt.`;
     const text = `${gruesse(p.anrede, p.vorname)}
 
-Deine Zahlung ist angekommen${guthaben}. Vielen Dank für deine grosszügige Unterstützung, das hilft uns sehr. Wir freuen uns jetzt schon auf die Zeit, wenn im Bären wieder Leben einkehrt.
+${einstieg}
 
 Deine Clubkarte Nr. ${p.nummer} liegt ab sofort bereit. Du kannst sie ${ort} abholen. Oder wir treffen uns irgendwo für eine Übergabe, antworte einfach auf diese Mail :-)${offen()}
 
@@ -531,6 +539,90 @@ www.zumschwarzenbaeren.ch`;
     }
   });
   ui.alert(`${ok} von ${liste.length} Mail(s) gesendet.`);
+}
+
+/* Mail «Danke für die Zahlung»: an die Zeile z, trägt «Bezahlt» (falls leer) und den Mail-Status ein.
+   Gibt '' zurück oder einen Fehlertext. Verwendet vom Yardmaster-Aufruf und vom Menü. */
+function zahlungMailSenden(blatt, z, spalten, wie) {
+  const wert = (k) => blatt.getRange(z, spalten[k]).getValue();
+  const mail = String(wert(SP.mail)).trim(), nummer = wert(SP.nummer), betrag = Number(wert(SP.betrag)) || 0;
+  if (!mail) return 'keine Mailadresse';
+  const heute = Utilities.formatDate(new Date(), 'Europe/Zurich', 'dd.MM.yyyy');
+  const bezahlt = blatt.getRange(z, spalten[SP.bezahlt]);
+  if (!String(bezahlt.getValue()).trim()) bezahlt.setValue(heute + ', ' + wie);
+  const text = `${gruesse(String(wert(SP.anrede)).trim(), String(wert(SP.vorname)).trim())}
+
+Deine Zahlung${betrag ? ' von CHF ' + betrag.toFixed(2) : ''} für die Clubkarte Nr. ${nummer} ist angekommen. Vielen Dank für deine grosszügige Unterstützung, das hilft uns sehr.
+
+Wir laden jetzt dein Guthaben auf die Karte. Das kann bis zu ${WERKTAGE} Werktage dauern. Sobald deine Karte zum Abholen bereitliegt, melden wir uns nochmals.${offen()}
+
+Bis bald im Bären!
+Zum Schwarzen Bären
+Rheingasse 17, 4058 Basel
+www.zumschwarzenbaeren.ch`;
+  const opt = { from: ABSENDER, name: ABSENDER_NAME, replyTo: ABSENDER };
+  if (KOPIE_AN) opt.bcc = KOPIE_AN;
+  try {
+    GmailApp.sendEmail(mail, `Danke für deine Zahlung – Clubkarte Nr. ${nummer}`, text, opt);
+    blatt.getRange(z, spalten[SP.zahlungMail]).setValue('gesendet ' + Utilities.formatDate(new Date(), 'Europe/Zurich', 'dd.MM.yyyy HH:mm'));
+    return '';
+  } catch (err) {
+    const f = 'FEHLER: ' + String(err && err.message || err).slice(0, 200);
+    blatt.getRange(z, spalten[SP.zahlungMail]).setValue(f);
+    return f;
+  }
+}
+
+/* Aufruf des Yardmasters: POST …/exec?k=<Schlüssel> mit {aktion:'bezahlt', nummer:100}.
+   Schlüssel = Skript-Eigenschaft YARD_SCHLUESSEL (Projekteinstellungen → Skripteigenschaften). */
+function yardAufruf(e) {
+  const soll = PropertiesService.getScriptProperties().getProperty('YARD_SCHLUESSEL');
+  if (!soll || String(e.parameter.k) !== soll) return antwort({ ok: false, fehler: 'schluessel' });
+  let d = {};
+  try { d = JSON.parse(e.postData.contents); } catch (x) { d = e.parameter || {}; }
+  if (d.aktion !== 'bezahlt') return antwort({ ok: false, fehler: 'aktion' });
+  const nummer = parseInt(d.nummer, 10);
+  if (isNaN(nummer)) return antwort({ ok: false, fehler: 'unbekannt' });
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(20000);
+    const blatt = kartenBlatt();
+    const kopf = kopfzeile(blatt);
+    const spalten = spaltenSicherstellen(blatt, kopf);
+    const letzte = blatt.getLastRow();
+    if (letzte <= kopf.zeile) return antwort({ ok: false, fehler: 'unbekannt' });
+    const nr = blatt.getRange(kopf.zeile + 1, spalten[SP.nummer], letzte - kopf.zeile, 1).getValues();
+    let z = 0;
+    nr.forEach((r, i) => { if (parseInt(r[0], 10) === nummer) z = kopf.zeile + 1 + i; });
+    if (!z) return antwort({ ok: false, fehler: 'unbekannt' });
+    if (String(blatt.getRange(z, spalten[SP.bezahlung]).getValue()).trim() !== 'Rechnung') return antwort({ ok: false, fehler: 'keine Rechnung' });
+    if (String(blatt.getRange(z, spalten[SP.bezahlt]).getValue()).trim() || String(blatt.getRange(z, spalten[SP.zahlungMail]).getValue()).indexOf('gesendet') === 0)
+      return antwort({ ok: true, schon: true });
+    const f = zahlungMailSenden(blatt, z, spalten, 'Überweisung (Finium)');
+    return antwort(f ? { ok: false, fehler: f } : { ok: true });
+  } catch (err) {
+    return antwort({ ok: false, fehler: 'intern' });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/* Menü «Mail: Zahlung erhalten» für markierte Zeilen (wenn die Zahlung ohne Yardmaster bekannt ist) */
+function zahlungErhaltenMenue() {
+  const ui = SpreadsheetApp.getUi();
+  const blatt = imKartenBlatt();
+  if (!blatt) return;
+  const kopf = kopfzeile(blatt);
+  const spalten = spaltenSicherstellen(blatt, kopf);
+  const zeilen = markierteZeilen(blatt, kopf.zeile).filter((z) => String(blatt.getRange(z, spalten[SP.mail]).getValue()).trim());
+  if (!zeilen.length) { ui.alert('Bitte zuerst die Zeile(n) mit Mailadresse markieren.'); return; }
+  const frage = 'Mail «Danke für deine Zahlung» (Karte in bis zu ' + WERKTAGE + ' Werktagen bereit) senden an:\n\n' +
+    zeilen.map((z) => `Nr. ${blatt.getRange(z, spalten[SP.nummer]).getValue()} – ${blatt.getRange(z, spalten[SP.mail]).getValue()}` +
+      (String(blatt.getRange(z, spalten[SP.zahlungMail]).getValue()).indexOf('gesendet') === 0 ? '  ⚠ schon gesendet' : '')).join('\n');
+  if (ui.alert('Clubkarte', frage, ui.ButtonSet.YES_NO) !== ui.Button.YES) return;
+  let ok = 0;
+  zeilen.forEach((z) => { if (!zahlungMailSenden(blatt, z, spalten, 'Überweisung')) ok++; });
+  ui.alert(`${ok} von ${zeilen.length} Mail(s) gesendet.`);
 }
 
 /* Zählt Bestellungen pro Tag und pro Mailadresse. Gibt einen Grund zurück, wenn die Grenze erreicht ist,
