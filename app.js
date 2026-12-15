@@ -1044,10 +1044,8 @@ function clubkarteHtml() {
           <label class="zeile"><span>${tx("ckStrasse")}</span><input name="adresse" autocomplete="street-address" required></label>
           <label class="zeile"><span>${tx("ckOrt")}</span><input name="ort" autocomplete="address-level2" required></label>
           <label class="zeile"><span>${tx("ckBetrag")}</span><input name="betrag" type="number" inputmode="numeric" min="200" step="10" placeholder="${tx("ckAb")}" required></label>
-          <div class="zeile ck-wahl" role="radiogroup" aria-label="${tx("ckZahlung")}"><span>${tx("ckZahlung")}</span><div>
-            <label class="ck-option"><input type="radio" name="bezahlung" value="Rechnung" required><span><span class="ck-option-titel">${tx("ckRechnung")}</span>${tx("ckRechnungText")}</span></label>
-            <label class="ck-option"><input type="radio" name="bezahlung" value="Bar"><span><span class="ck-option-titel">${tx("ckBar")}</span>${tx("ckBarText")}${standOffen() ? " " + tx("ckStand") : ""}</span></label>
-          </div></div>
+          <input type="hidden" name="bezahlung" value="Rechnung">
+          <p class="zeile ck-hinweis"><span>${tx("ckZahlung")}</span><span>${tx("ckRechnungText")}</span></p>
           <label class="zeile"><span>${tx("ckNachricht")}</span><textarea name="nachricht" rows="3" placeholder="${tx("ckFreiwillig")}"></textarea></label>
           ${KONTAKT.newsletter ? `<label class="haken"><input type="checkbox" name="newsletter" value="ja"><span>${tx("ckNewsletter")}</span></label>` : ""}
           <input class="nl-falle" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -1090,7 +1088,7 @@ function clubkarteFehlt(d) {
     ["adresse", !d.adresse, tx("ckStrasse")],
     ["ort", !d.ort, tx("ckOrt")],
     ["betrag", !(Number(d.betrag) >= 200), tx("ckBetragAb")],
-    ["bezahlung", !d.bezahlung, tx("ckZahlung")]
+    ["bezahlung", false, tx("ckZahlung")]   // nur noch Rechnung (Bar nur persönlich über Slack)
   ].filter((x) => x[1]);
 }
 

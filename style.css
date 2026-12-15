@@ -856,3 +856,5 @@ body:has(.detail:not([hidden])) .haut-schalter { display: none; }
 .huette-dicht .plakatwand { gap: 0; padding: 0; }
 .huette-dicht .plakat { margin-bottom: 0; }
 .ck-anrede > div { flex-direction: row; flex-wrap: wrap; gap: 6px 18px; }
+.ck-hinweis { margin: 0; }
+.ck-hinweis > span:last-child { line-height: 1.4; }
