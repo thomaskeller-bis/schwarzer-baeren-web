@@ -81,7 +81,9 @@ const SP = {
   zahlungMail: 'Mail Zahlung erhalten'
 };
 
-const WERKTAGE = 3;   // «Deine Karte ist in bis zu … Werktagen abholbereit»
+const WERKTAGE = 3;
+const GUELTIG_JAHRE = 5;   // Guthaben verfällt nach … Jahren (Vorgabe Finium, 16.12.2026)
+const GUELTIG = `Das Guthaben ist ${GUELTIG_JAHRE} Jahre ab Kauf gültig.`;   // «Deine Karte ist in bis zu … Werktagen abholbereit»
 
 /* Reihenfolge der Spalten nach «Tabelle gestalten»: zuerst das Wichtige, rechts eingeklappt das Technische */
 const REIHENFOLGE = [SP.nummer, SP.vorname, SP.name, SP.betrag, SP.bezahlung, SP.gegenleistung, SP.bezahlt, SP.kasse,
@@ -520,7 +522,7 @@ function karteBereitMail() {
 
 ${einstieg}
 
-Deine Clubkarte Nr. ${p.nummer} liegt ab sofort bereit. Du kannst sie ${ort} abholen. Oder wir treffen uns irgendwo für eine Übergabe, antworte einfach auf diese Mail :-)${offen()}
+Deine Clubkarte Nr. ${p.nummer} liegt ab sofort bereit. ${GUELTIG} Du kannst sie ${ort} abholen. Oder wir treffen uns irgendwo für eine Übergabe, antworte einfach auf diese Mail :-)${offen()}
 
 Bis bald im Bären!
 Zum Schwarzen Bären
@@ -554,7 +556,7 @@ function zahlungMailSenden(blatt, z, spalten, wie) {
 
 Deine Zahlung${betrag ? ' von CHF ' + betrag.toFixed(2) : ''} für die Clubkarte Nr. ${nummer} ist angekommen. Vielen Dank für deine grosszügige Unterstützung, das hilft uns sehr.
 
-Wir laden jetzt dein Guthaben auf die Karte. Das kann bis zu ${WERKTAGE} Werktage dauern. Sobald deine Karte zum Abholen bereitliegt, melden wir uns nochmals.${offen()}
+Wir laden jetzt dein Guthaben auf die Karte. Das kann bis zu ${WERKTAGE} Werktage dauern. Sobald deine Karte zum Abholen bereitliegt, melden wir uns nochmals. ${GUELTIG}${offen()}
 
 Bis bald im Bären!
 Zum Schwarzen Bären
@@ -746,7 +748,7 @@ www.zumschwarzenbaeren.ch`;
       : '';
     const text = `${gruesse(d.anrede, d.vorname)}
 
-Danke für deine Bestellung! Deine Clubkarte hat die Nr. ${nummer}, mit einem Guthaben von CHF ${betrag}.
+Danke für deine Bestellung! Deine Clubkarte hat die Nr. ${nummer}, mit einem Guthaben von CHF ${betrag}. ${GUELTIG}
 
 Wo und wann passt es dir für die Übergabe? Antworte einfach auf diese Mail.${stand}${offen()}
 
@@ -762,7 +764,7 @@ ${gruss}`;
 
 Danke für deine Bestellung! Deine Clubkarte hat die Nr. ${nummer}.
 
-Im Anhang findest du die QR-Rechnung über CHF ${betrag}. Am einfachsten scannst du den QR-Code mit deiner Bank-App.
+Im Anhang findest du die QR-Rechnung über CHF ${betrag}. Am einfachsten scannst du den QR-Code mit deiner Bank-App. ${GUELTIG}
 
 Sobald deine Zahlung da ist, laden wir dein Guthaben auf die Karte und melden uns nochmals, wenn sie zum Abholen bereitliegt. Du kannst sie dann bei uns abholen, oder wir treffen uns irgendwo für eine Übergabe :-)${offen()}
 
@@ -845,7 +847,8 @@ function rechnungPdf(d, nummer) {
     <tr><td style="padding:1.5mm 0; font-weight:bold;">Total</td>
         <td style="padding:1.5mm 0; font-weight:bold; text-align:right;">CHF ${betrag}</td></tr>
   </table>
-  <p style="margin:5mm 0 0 0;">Bitte bezahle mit dem QR-Code unten in deiner Bank-App, bis ${frist}.</p>
+  <p style="margin:2mm 0 0 0; font-size:9pt;">${GUELTIG}</p>
+  <p style="margin:4mm 0 0 0;">Bitte bezahle mit dem QR-Code unten in deiner Bank-App, bis ${frist}.</p>
   <p style="margin:4mm 0 0 0;">Bis bald im Bären!</p>
   <p style="margin:8mm 0 0 0; font-size:7pt; color:#555;">Bär im Schafspelz GmbH · Sperrstrasse 91 · 4057 Basel · CHE-390.420.636 MWST · finanzen@baerimschafspelz.ch · BKB · IBAN ${iban}</p>
 </div>
