@@ -582,6 +582,7 @@ function yardAufruf(e) {
   if (!soll || String(e.parameter.k) !== soll) return antwort({ ok: false, fehler: 'schluessel' });
   let d = {};
   try { d = JSON.parse(e.postData.contents); } catch (x) { d = e.parameter || {}; }
+  if (d.aktion === 'rechnung') return yardRechnung(d);
   if (d.aktion !== 'bezahlt') return antwort({ ok: false, fehler: 'aktion' });
   const nummer = parseInt(d.nummer, 10);
   if (isNaN(nummer)) return antwort({ ok: false, fehler: 'unbekannt' });
@@ -606,6 +607,57 @@ function yardAufruf(e) {
     return antwort({ ok: false, fehler: 'intern' });
   } finally {
     lock.releaseLock();
+  }
+}
+
+/* Aufruf des Yardmasters nach einer Slack-Meldung «… Rechnung»: {aktion:'rechnung', nummer:13, kopie:'melder@…'}.
+   Der Yardmaster hat die Zeile schon eingetragen (Bezahlung «Rechnung», Mail, Adresse, PLZ/Ort, Betrag).
+   Das Skript erstellt die QR-Rechnung, legt sie in 00_Debitoren ab und schickt sie ab info@ an den Gast
+   (Kopie an die meldende Person). Nur einmal pro Karte. */
+function yardRechnung(d) {
+  const nummer = parseInt(d.nummer, 10);
+  if (isNaN(nummer)) return antwort({ ok: false, fehler: 'unbekannt' });
+  const lock = LockService.getScriptLock();
+  let job = null;
+  try {
+    lock.waitLock(20000);
+    const blatt = kartenBlatt();
+    const kopf = kopfzeile(blatt);
+    const spalten = spaltenSicherstellen(blatt, kopf);
+    const letzte = blatt.getLastRow();
+    if (letzte <= kopf.zeile) return antwort({ ok: false, fehler: 'unbekannt' });
+    const nr = blatt.getRange(kopf.zeile + 1, spalten[SP.nummer], letzte - kopf.zeile, 1).getValues();
+    let z = 0;
+    nr.forEach((r, i) => { if (parseInt(r[0], 10) === nummer) z = kopf.zeile + 1 + i; });
+    if (!z) return antwort({ ok: false, fehler: 'unbekannt' });
+    const wert = (k) => String(blatt.getRange(z, spalten[k]).getValue()).trim();
+    if (wert(SP.bezahlung) !== 'Rechnung') return antwort({ ok: false, fehler: 'keine Rechnung' });
+    if (wert(SP.rechnung) || wert(SP.mailStatus).indexOf('gesendet') === 0) return antwort({ ok: true, schon: true });
+    const g = {
+      anrede: wert(SP.anrede), vorname: wert(SP.vorname), nachname: wert(SP.name), mail: wert(SP.mail),
+      adresse: wert(SP.adresse), ort: wert(SP.ort), betrag: wert(SP.betrag), bezahlung: 'Rechnung',
+      schonUebergeben: !!wert(SP.uebergeben),
+      kopie: /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(d.kopie || '')) ? String(d.kopie) : ''
+    };
+    const fehlt = ['vorname', 'nachname', 'mail', 'adresse', 'ort'].filter((k) => !g[k]);
+    if (!(Number(g.betrag) >= 1)) fehlt.push('betrag');
+    if (fehlt.length) return antwort({ ok: false, fehler: 'fehlt: ' + fehlt.join(', ') });
+    job = { blatt, z, spalten, g };
+  } catch (err) {
+    return antwort({ ok: false, fehler: 'intern' });
+  } finally {
+    lock.releaseLock();
+  }
+  const zelle = (k) => job.blatt.getRange(job.z, job.spalten[k]);
+  try {
+    const r = versenden(job.g, nummer, true);
+    if (r.datei) zelle(SP.rechnung).setValue(r.datei.getUrl());
+    zelle(SP.mailStatus).setValue('gesendet ' + Utilities.formatDate(new Date(), 'Europe/Zurich', 'dd.MM.yyyy HH:mm'));
+    return antwort({ ok: true });
+  } catch (err) {
+    const f = 'FEHLER: ' + String(err && err.message || err).slice(0, 200);
+    zelle(SP.mailStatus).setValue(f);
+    return antwort({ ok: false, fehler: f });
   }
 }
 
@@ -737,6 +789,7 @@ function versenden(d, nummer, ablegen) {
   const betrag = Number(d.betrag).toFixed(2);
   const opt = { from: ABSENDER, name: ABSENDER_NAME, replyTo: ABSENDER };
   if (KOPIE_AN) opt.bcc = KOPIE_AN;
+  if (d.kopie) opt.cc = d.kopie;
   const gruss = `Bis bald im Bären!
 Zum Schwarzen Bären
 Rheingasse 17, 4058 Basel
@@ -766,7 +819,9 @@ Danke für deine Bestellung! Deine Clubkarte hat die Nr. ${nummer}.
 
 Im Anhang findest du die QR-Rechnung über CHF ${betrag}. Am einfachsten scannst du den QR-Code mit deiner Bank-App. ${GUELTIG}
 
-Sobald deine Zahlung da ist, laden wir dein Guthaben auf die Karte und melden uns nochmals, wenn sie zum Abholen bereitliegt. Du kannst sie dann bei uns abholen, oder wir treffen uns irgendwo für eine Übergabe :-)${offen()}
+${d.schonUebergeben
+    ? 'Deine Karte hast du schon. Sobald deine Zahlung da ist, laden wir das Guthaben auf und geben dir Bescheid.'
+    : 'Sobald deine Zahlung da ist, laden wir dein Guthaben auf die Karte und melden uns nochmals, wenn sie zum Abholen bereitliegt. Du kannst sie dann bei uns abholen, oder wir treffen uns irgendwo für eine Übergabe :-)'}${offen()}
 
 ${gruss}`;
   opt.attachments = [pdf];
