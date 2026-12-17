@@ -631,7 +631,10 @@ function yardRechnung(d) {
     nr.forEach((r, i) => { if (parseInt(r[0], 10) === nummer) z = kopf.zeile + 1 + i; });
     if (!z) return antwort({ ok: false, fehler: 'unbekannt' });
     const wert = (k) => String(blatt.getRange(z, spalten[k]).getValue()).trim();
-    if (wert(SP.bezahlung) !== 'Rechnung') return antwort({ ok: false, fehler: 'keine Rechnung' });
+    if (wert(SP.bezahlung) !== 'Rechnung') {
+      blatt.getRange(z, spalten[SP.mailStatus]).setValue('NICHT GESENDET: Bezahlung ist nicht «Rechnung»');
+      return antwort({ ok: false, fehler: 'keine Rechnung' });
+    }
     if (wert(SP.rechnung) || wert(SP.mailStatus).indexOf('gesendet') === 0) return antwort({ ok: true, schon: true });
     const g = {
       anrede: wert(SP.anrede), vorname: wert(SP.vorname), nachname: wert(SP.name), mail: wert(SP.mail),
@@ -641,7 +644,10 @@ function yardRechnung(d) {
     };
     const fehlt = ['vorname', 'nachname', 'mail', 'adresse', 'ort'].filter((k) => !g[k]);
     if (!(Number(g.betrag) >= 1)) fehlt.push('betrag');
-    if (fehlt.length) return antwort({ ok: false, fehler: 'fehlt: ' + fehlt.join(', ') });
+    if (fehlt.length) {
+      blatt.getRange(z, spalten[SP.mailStatus]).setValue('FEHLT: ' + fehlt.join(', ') + ' (keine Rechnung gesendet)');
+      return antwort({ ok: false, fehler: 'fehlt: ' + fehlt.join(', ') });
+    }
     job = { blatt, z, spalten, g };
   } catch (err) {
     return antwort({ ok: false, fehler: 'intern' });
