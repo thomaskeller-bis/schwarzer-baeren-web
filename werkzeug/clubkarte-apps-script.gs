@@ -106,7 +106,7 @@ function imKartenBlatt() {
 }
 
 function doPost(e) {
-  if (e && e.parameter && e.parameter.k) return yardAufruf(e);   // Aufruf des Yardmasters (Schlüssel in der Adresse)
+  if (yardSchluessel(e)) return yardAufruf(e);   // Aufruf des Yardmasters (Schlüssel in der Adresse oder im JSON als k)
   const lock = LockService.getScriptLock();
   let neu = null;
   try {
@@ -575,11 +575,20 @@ www.zumschwarzenbaeren.ch`;
   }
 }
 
-/* Aufruf des Yardmasters: POST …/exec?k=<Schlüssel> mit {aktion:'bezahlt', nummer:100}.
+/* Schlüssel eines Yardmaster-Aufrufs: ?k= in der Adresse oder k im JSON-Inhalt (das Yard schickt ihn nur im Inhalt). '' wenn keiner. */
+function yardSchluessel(e) {
+  if (e && e.parameter && e.parameter.k) return String(e.parameter.k);
+  try {
+    const d = JSON.parse(e.postData.contents);
+    return d && typeof d === 'object' && d.k ? String(d.k) : '';
+  } catch (x) { return ''; }
+}
+
+/* Aufruf des Yardmasters: POST …/exec?k=<Schlüssel> (oder {k:<Schlüssel>, …} im Inhalt) mit {aktion:'bezahlt', nummer:100}.
    Schlüssel = Skript-Eigenschaft YARD_SCHLUESSEL (Projekteinstellungen → Skripteigenschaften). */
 function yardAufruf(e) {
   const soll = PropertiesService.getScriptProperties().getProperty('YARD_SCHLUESSEL');
-  if (!soll || String(e.parameter.k) !== soll) return antwort({ ok: false, fehler: 'schluessel' });
+  if (!soll || yardSchluessel(e) !== soll) return antwort({ ok: false, fehler: 'schluessel' });
   let d = {};
   try { d = JSON.parse(e.postData.contents); } catch (x) { d = e.parameter || {}; }
   if (d.aktion === 'rechnung') return yardRechnung(d);
