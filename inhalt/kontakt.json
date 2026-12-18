@@ -30,5 +30,6 @@
   "zahlung_iban": "",
   "zahlung_bank": "",
   "zahlung_twint": "",
-  "clubkarte_formular": "https://script.google.com/macros/s/AKfycby1M744etV-4V59CGk1ii4NaeukEAafe7EOthyOrEuVC9MV-x7FHwrxivuBwez9CAFPug/exec"
+  "clubkarte_formular": "https://script.google.com/macros/s/AKfycby1M744etV-4V59CGk1ii4NaeukEAafe7EOthyOrEuVC9MV-x7FHwrxivuBwez9CAFPug/exec",
+  "clubkarte_formular_zeigen": true
 }

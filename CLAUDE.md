@@ -108,4 +108,4 @@ Nach dem Posten den Link zum Beitrag im Feld `instagram` des Projekts eintragen.
 - Adventskalender: Uhrzeiten und Texte pro Abend nachtragen, nach Abschluss Adväntsgass ins Archiv?
 - Kapitel «Betrieb» der Adväntsgass: Fotos von Claudia Link folgen.
 - BaZ-Artikel: Geschenk-Link oder Erlaubnis für PDF bei der Redaktion.
-- Clubkarte: Karten sind da (9.12.). Neuer Abschnitt «So bekommst du sie» + Formular liegen in der Vorschau; öffentlich erst mit Apps-Script-URL im CMS (Kontakt → Clubkarte-Formular) und Schalter `clubkarte_formular_zeigen`. Kontoangaben/Twint fehlen noch. Tabelle, Slack-Kanal «clubkarte» (Karten 1–99) und Kontrolle: Yardmaster.
+- Clubkarte: Formular und Text «So bekommst du sie» öffentlich seit 18.12.2026 (Freigabe Thomas, `clubkarte_formular_zeigen: true`, Entwurfstext nach `text` übernommen). Kontoangaben/Twint fehlen noch. Tabelle, Slack-Kanal «clubkarte» (Karten 1–99) und Kontrolle: Yardmaster.
