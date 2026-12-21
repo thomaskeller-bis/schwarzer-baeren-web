@@ -14,8 +14,10 @@
  * Was passiert bei einer Bestellung:
  * - Erste freie Zeile unter dem letzten Eintrag (vorbereitete leere Zeilen werden benutzt,
  *   die Summenzeile bleibt unten).
- * - Kartennummer: kleinste freie Nummer ab 100 (1–99 vergebt ihr persönlich; Gegengeschäfte
- *   tragt ihr von Hand ab 200 abwärts ein, Bezahlung «Gegengeschäft», ohne Mail/Rechnung).
+ * - Kartennummer: kleinste freie Nummer von 100 bis 169 (feste Bereiche seit 21.12.2026:
+ *   1–99 persönlich, 100–169 online, 170–200 Gegengeschäft von Hand, Bezahlung «Gegengeschäft»,
+ *   ohne Mail/Rechnung). Ist 100–169 voll, nimmt das Skript die kleinste freie Nummer ab 201
+ *   (keine gedruckte Karte, in der Tabelle rot) statt die Bestellung abzulehnen.
  * - Quelle «online», Datum, Adresse, Ort, Betrag, Bezahlung (Rechnung/Bar), Nachricht, Newsletter ja/nein.
  * - Fehlende Spalten werden rechts angehängt; die Reihenfolge der Spalten darf man ändern
  *   (gefunden wird über die Überschrift).
@@ -30,8 +32,13 @@
  *   Menü «Clubkarte» → «Mail: Karte liegt bereit». Nach einer Rückfrage geht die Mail raus,
  *   das Datum steht danach in der Spalte «Mail Karte bereit». (Menü erscheint nach dem Neuladen der Tabelle.)
  * Karte übergeben: Zeile(n) markieren → «Clubkarte» → «Karte übergeben (heute)» → Datum in «Übergeben am».
- * Farben: «Clubkarte» → «Tabelle einrichten» (einmal): Kopfzeile fixiert, Zeilen gelb sobald die Mail
- *   «Karte liegt bereit» draussen ist, grün sobald «Übergeben am» ausgefüllt ist (auch bei Eintrag von Hand).
+ * Farben und Layout macht der Yardmaster direkt in der Tabelle («Tabelle gestalten» ist nicht mehr im Menü).
+ *
+ * gastronovi-Import: «Clubkarte» → «gastronovi: Datei Kunden» bzw. «… Datei Karten» lädt den Inhalt der
+ *   Blätter «Upload Kunden» / «Upload Karten» als Datei mit Tabulatoren herunter (ohne Kopfzeile, schreibt nichts).
+ * Spalten Y–AD im Blatt «Karten» sind Formeln mit Kopf in Zeile 3 (Skript lässt sie in Ruhe): Y Schlüssel,
+ *   Z K-Nummer, AA Gültig bis, AB Import-Lauf (Datum, von Hand nach dem Import), AC In gastronovi bestätigt,
+ *   AD Status (1 Offen … 4 Abgeschlossen).
  *
  * Bremse: mehr als 3 Bestellungen pro Mailadresse und Tag oder mehr als 30 pro Tag → Zeile wird
  *   geschrieben, aber keine Mail/Rechnung («Mail an Gast: NICHT GESENDET …»). Grenzen oben anpassbar.
@@ -45,6 +52,7 @@
  */
 
 const ERSTE_ONLINE_NUMMER = 100;
+const LETZTE_ONLINE_NUMMER = 169;   // 170–200 sind für Gegengeschäfte
 const MAILS_SENDEN = true;           // false = nur Tabelle, keine Mails/Rechnungen
 const ABSENDER = 'info@zumschwarzenbaeren.ch';   // «Senden als» im Gmail dieses Kontos
 const ABSENDER_NAME = 'Zum Schwarzen Bären';
@@ -164,8 +172,43 @@ function onOpen() {
     .addItem('Mail: Karte liegt bereit', 'karteBereitMail')
     .addItem('Karte übergeben (heute)', 'karteUebergeben')
     .addSeparator()
-    .addItem('Tabelle gestalten (Layout, Übersicht)', 'tabelleGestalten')
+    .addItem('gastronovi: Datei Kunden', 'gastronoviDateiKunden')
+    .addItem('gastronovi: Datei Karten', 'gastronoviDateiKarten')
+    /* «Tabelle gestalten» (tabelleGestalten) ist seit 21.12.2026 nicht mehr im Menü: sie ordnet die Spalten
+       nach SP und schiebt dabei G «Buchung (Vorschlag)» ans Ende, nimmt als Breite die letzte Spalte (bis AD),
+       leert und schreibt die Summenzeile neu und ersetzt alle bedingten Formatierungen. Das zerstört die
+       Formelspalten Y–AD und die Gestaltung, die der Yardmaster direkt in der Tabelle macht. */
     .addToUi();
+}
+
+/* Dateien für den gastronovi-Import: Inhalt der Blätter «Upload Kunden» / «Upload Karten»
+   (je eine FILTER-Formel in A1, ohne Kopfzeile) als Text mit Tabulatoren zum Herunterladen.
+   Liest nur, schreibt nichts in die Tabelle und legt nichts in Drive ab. */
+function gastronoviDateiKunden() { gastronoviDatei('Upload Kunden', 11, 'kunden', 'Kunden'); }
+function gastronoviDateiKarten() { gastronoviDatei('Upload Karten', 4, 'karten', 'Kundenkarten'); }
+
+function gastronoviDatei(blattName, breite, art, ort) {
+  const ui = SpreadsheetApp.getUi();
+  const blatt = SpreadsheetApp.getActive().getSheetByName(blattName);
+  if (!blatt) { ui.alert('Clubkarte', 'Blatt «' + blattName + '» fehlt.', ui.ButtonSet.OK); return; }
+  const n = blatt.getLastRow();
+  const zeilen = n ? blatt.getRange(1, 1, n, breite).getDisplayValues()
+    .map((r) => r.map((v) => String(v).replace(/[\t\r\n]+/g, ' ').trim()))
+    /* leere Zeilen weg; FILTER ohne Treffer zeigt nur «#N/A» o.ä. in A1 */
+    .filter((r) => r.some((v) => v !== '') && !(r[0].charAt(0) === '#' && r.slice(1).every((v) => v === ''))) : [];
+  if (!zeilen.length) { ui.alert('Clubkarte', 'Nichts zu importieren.', ui.ButtonSet.OK); return; }
+  const text = zeilen.map((r) => r.join('\t')).join('\r\n') + '\r\n';
+  const datei = 'gastronovi-' + art + '-' + Utilities.formatDate(new Date(), 'Europe/Zurich', 'yyMMdd') + '.csv';
+  /* Text als JSON ins Fenster; «<» maskiert, damit nichts das <script> beendet */
+  const json = (x) => JSON.stringify(x).replace(/</g, '\\u003c');
+  const html = '<div style="font:14px Arial,sans-serif;line-height:1.5">' +
+    '<p>' + zeilen.length + (zeilen.length === 1 ? ' Zeile' : ' Zeilen') + ' aus «' + blattName + '».</p>' +
+    '<p><a id="dl" href="#" style="font-weight:bold">' + datei + ' herunterladen</a></p>' +
+    '<p>In gastronovi unter ' + ort + ' importieren. Danach im Blatt Karten das Datum in Import-Lauf eintragen.</p></div>' +
+    '<script>var a=document.getElementById("dl");' +
+    'a.href=URL.createObjectURL(new Blob([' + json(text) + '],{type:"text/csv;charset=utf-8"}));' +
+    'a.download=' + json(datei) + ';</script>';
+  ui.showModalDialog(HtmlService.createHtmlOutput(html).setWidth(420).setHeight(200), 'gastronovi: Datei ' + ort);
 }
 
 /* markierte Zeilen der Tabelle (nur unterhalb der Kopfzeile) */
@@ -202,7 +245,10 @@ function karteUebergeben() {
    ins Blatt «Interessenten» und baut das Blatt «Übersicht» (Zahlen, Gegengeschäfte, offene Zahlungen) neu.
    Darf beliebig oft laufen. Vorher wird immer eine Sicherungskopie (ausgeblendetes Blatt) angelegt.
    Was gleich bleibt: Überschriften (Formular, Skript und Yardmaster finden die Spalten darüber),
-   die Kopfzeile in Zeile 3 und die Summenzeile (SUM-Formeln in «Anzahl» und «Betrag», sonst leer). */
+   die Kopfzeile in Zeile 3 und die Summenzeile (SUM-Formeln in «Anzahl» und «Betrag», sonst leer).
+   Seit 21.12.2026 NICHT mehr im Menü und nicht mehr laufen lassen: Sie kennt nur die Spalten aus SP,
+   verschiebt deshalb G «Buchung (Vorschlag)», überschreibt die Summenzeile und alle bedingten
+   Formatierungen und reicht bis in die Formelspalten Y–AD (siehe onOpen). Bleibt als Vorlage stehen. */
 function tabelleGestalten() {
   const ui = SpreadsheetApp.getUi();
   const frage = 'Tabelle neu gestalten?\n\n' +
@@ -770,11 +816,14 @@ function spaltenSicherstellen(blatt, kopf) {
 function naechsteNummer(blatt, kopfZeile, spalte) {
   const letzte = blatt.getLastRow();
   if (letzte <= kopfZeile) return ERSTE_ONLINE_NUMMER;
-  /* kleinste freie Nummer ab 100: Online-Karten zählen von 100 aufwärts, Gegengeschäfte von Hand von 200 abwärts */
+  /* kleinste freie Nummer von 100 bis 169; ist der Bereich voll, die kleinste freie ab 201 (170–200 = Gegengeschäfte) */
   const vergeben = {};
   blatt.getRange(kopfZeile + 1, spalte, letzte - kopfZeile, 1).getValues()
     .forEach((r) => { const x = parseInt(r[0], 10); if (!isNaN(x)) vergeben[x] = true; });
   let n = ERSTE_ONLINE_NUMMER;
+  while (vergeben[n]) n++;
+  if (n <= LETZTE_ONLINE_NUMMER) return n;
+  n = 201;
   while (vergeben[n]) n++;
   return n;
 }
