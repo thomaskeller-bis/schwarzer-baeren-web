@@ -234,6 +234,8 @@ video { width: 100%; background: var(--leer); }
   z-index: 10;
   background: var(--papier);
   overflow-y: auto;
+  overflow-x: hidden;        /* Handy: nie seitlich verrutschen */
+  overscroll-behavior-x: none;
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
@@ -421,7 +423,7 @@ a.programm-zeile:hover .archiv-titel { text-decoration: underline; text-underlin
   .projekt.links  { align-self: flex-start; }
   .projekt.rechts { align-self: flex-end; }
 
-  .detail-inhalt { grid-template-columns: 1fr; }
+  .detail-inhalt { grid-template-columns: minmax(0, 1fr); }
   .detail-text { position: static; }
 }
 
