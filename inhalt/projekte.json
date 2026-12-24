@@ -1,7 +1,7 @@
 {
   "projekte": [
     {
-      "status": "aktuell",
+      "status": "archiv",
       "titel": "Adväntsgass",
       "nummer": "02",
       "cover": "/bilder/advaentsgass/cl-23.jpg",
@@ -640,10 +640,15 @@
       "status": "aktuell",
       "titel": "Erste gastronomische Einsätze",
       "nummer": "08",
-      "cover": "/bilder/tapas/rueckblick-03.jpg",
+      "cover": "/bilder/advaentsgass/cl-23.jpg",
       "untertitel": "Was wir vor der Eröffnung schon gekocht und ausgeschenkt haben",
-      "text": "Noch bevor der Schwarze Bär öffnet, sind wir ab und zu schon unterwegs: mit einem Apéro, an einem Festival, bald mit einem Stand. So lernen wir als Team kochen, ausschenken und Gäste empfangen, und die Nachbarschaft lernt uns kennen.\n\n## Mieterapéro, 8. September 2026\n\nUnser erster Anlass, noch mitten auf der Baustelle an der Rheingasse 17. Die Stiftung Edith Maryon lud Interessierte für die Mietflächen ein, und wir machten den Apéro: Hummus, Focaccia, Tartelettes und kleine Häppchen, alles mit dem Veloanhänger gebracht. [Mehr zum Mieterapéro](#mieterapero)\n\n## Tapas Festival, 16. und 17. Oktober 2026\n\nZusammen mit dem Jazzcampus waren wir zwei Abende im Club des Jazzcampus. Am Samstag kam das Essen zum ersten Mal von uns: Saibling auf Roggen-Knäckebrot, Rande mit Ziegenfrischkäse, Herbstpilzcrème mit Eierschwämmen, Birnen-Carpaccio und unser Bären-Wermut. [Mehr zum Tapas Festival](#tapas)\n\n## Als Nächstes\n\nVom 26. November bis 23. Dezember stehen wir als FOODTURE BÄREN an der Adväntsgass. [Mehr zur Adväntsgass](#advaentsgass)",
+      "text": "Noch bevor der Schwarze Bär öffnet, sind wir ab und zu schon unterwegs: mit einem Apéro, an einem Festival, mit einem Stand. So lernen wir als Team kochen, ausschenken und Gäste empfangen, und die Nachbarschaft lernt uns kennen.\n\n## Mieterapéro, 8. September 2026\n\nUnser erster Anlass, noch mitten auf der Baustelle an der Rheingasse 17. Die Stiftung Edith Maryon lud Interessierte für die Mietflächen ein, und wir machten den Apéro: Hummus, Focaccia, Tartelettes und kleine Häppchen, alles mit dem Veloanhänger gebracht. [Mehr zum Mieterapéro](#mieterapero)\n\n## Tapas Festival, 16. und 17. Oktober 2026\n\nZusammen mit dem Jazzcampus waren wir zwei Abende im Club des Jazzcampus. Am Samstag kam das Essen zum ersten Mal von uns: Saibling auf Roggen-Knäckebrot, Rande mit Ziegenfrischkäse, Herbstpilzcrème mit Eierschwämmen, Birnen-Carpaccio und unser Bären-Wermut. [Mehr zum Tapas Festival](#tapas)\n\n## Adväntsgass, 26. November bis 23. Dezember 2026\n\nVier Wochen lang standen wir als FOODTURE BÄREN mit einer Hütte an der Adväntsgass, direkt vor dem künftigen Bären. Auf dem Teller: Waffeln mit Kartoffeln aus der Region, Lion's Mane aus der Stadt, Fleisch einer alten Baselbieter Milchkuh und Läckerli-Abschnitten für die süsse Variante. Dazu fast jeden Abend Gäste aus unserem Netzwerk. [Mehr zur Adväntsgass](#advaentsgass)",
       "bilder": [
+        {
+          "bild": "/bilder/advaentsgass/cl-23.jpg",
+          "text": "Adväntsgass: Waffel mit Siedfleisch, Vinaigrette und Meerrettich",
+          "text_en": "Adväntsgass: Waffle with boiled beef, vinaigrette and horseradish"
+        },
         {
           "bild": "/bilder/tapas/rueckblick-03.jpg",
           "text": "Tapas Festival: Trucha ártica y pan crujiente de centeno",
@@ -696,13 +701,7 @@
               "rolle": "16. und 17. Oktober 2026, mit dem Jazzcampus",
               "link": "#tapas",
               "rolle_en": "16 and 17 October 2026, with the Jazzcampus"
-            }
-          ],
-          "titel_en": "So far"
-        },
-        {
-          "titel": "Als Nächstes",
-          "eintraege": [
+            },
             {
               "name": "Adväntsgass",
               "rolle": "26. November bis 23. Dezember 2026, als FOODTURE BÄREN",
@@ -710,11 +709,17 @@
               "rolle_en": "26 November to 23 December 2026, as FOODTURE BÄREN"
             }
           ],
-          "titel_en": "Next up"
+          "titel_en": "So far"
         },
         {
           "titel": "Fotos",
           "eintraege": [
+            {
+              "name": "Claudia Link",
+              "rolle": "Adväntsgass",
+              "rolle_en": "Adväntsgass",
+              "link": "https://claudialink.ch"
+            },
             {
               "name": "Emilie",
               "rolle": "Tapas Festival",
@@ -727,7 +732,7 @@
       "id": "gastronomie",
       "titel_en": "First outings in hospitality",
       "untertitel_en": "What we have cooked and served before opening",
-      "text_en": "Even before the Schwarzer Bär opens, we are out and about every now and then: with an apéro, at a festival, soon with a stall. This is how we learn as a team to cook, pour and welcome guests, and how the neighbourhood gets to know us.\n\n## Tenants' apéro, 8 September 2026\n\nOur first event, right in the middle of the building site at Rheingasse 17. The Stiftung Edith Maryon invited people interested in the rental spaces, and we did the apéro: hummus, focaccia, tartlets and small bites, all brought by bike trailer. [More about the tenants' apéro](#mieterapero)\n\n## Tapas Festival, 16 and 17 October 2026\n\nTogether with the Jazzcampus we spent two evenings at the Jazzcampus club. On Saturday the food came from us for the first time: char on rye crispbread, beetroot with fresh goat's cheese, autumn mushroom cream with chanterelles, pear carpaccio and our Bear vermouth. [More about the Tapas Festival](#tapas)\n\n## Next up\n\nFrom 26 November to 23 December we will be at the Adväntsgass as FOODTURE BÄREN. [More about the Adväntsgass](#advaentsgass)"
+      "text_en": "Even before the Schwarzer Bär opens, we are out and about every now and then: with an apéro, at a festival, with a stall. This is how we learn as a team to cook, pour and welcome guests, and how the neighbourhood gets to know us.\n\n## Tenants' apéro, 8 September 2026\n\nOur first event, right in the middle of the building site at Rheingasse 17. The Stiftung Edith Maryon invited people interested in the rental spaces, and we did the apéro: hummus, focaccia, tartlets and small bites, all brought by bike trailer. [More about the tenants' apéro](#mieterapero)\n\n## Tapas Festival, 16 and 17 October 2026\n\nTogether with the Jazzcampus we spent two evenings at the Jazzcampus club. On Saturday the food came from us for the first time: char on rye crispbread, beetroot with fresh goat's cheese, autumn mushroom cream with chanterelles, pear carpaccio and our Bear vermouth. [More about the Tapas Festival](#tapas)\n\n## Adväntsgass, 26 November to 23 December 2026\n\nFor four weeks we had a hut at the Adväntsgass as FOODTURE BÄREN, right in front of the future Bear. On the plate: waffles with regional potatoes, lion's mane from the city, meat from an old Baselbiet dairy cow and Läckerli offcuts for the sweet version. And almost every evening, guests from our network. [More about the Adväntsgass](#advaentsgass)"
     },
     {
       "status": "archiv",

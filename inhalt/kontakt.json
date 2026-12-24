@@ -32,7 +32,7 @@
   "zahlung_twint": "",
   "clubkarte_formular": "https://script.google.com/macros/s/AKfycby1M744etV-4V59CGk1ii4NaeukEAafe7EOthyOrEuVC9MV-x7FHwrxivuBwez9CAFPug/exec",
   "clubkarte_formular_zeigen": true,
-  "festtage_zeigen": false,
+  "festtage_zeigen": true,
   "festtage_bis": "2027-01-06",
   "festtage_laufschrift": "Schöne Festtage · Guten Rutsch · Bis bald im Bären",
   "festtage_laufschrift_en": "Happy holidays · Happy New Year · See you soon at the Bear",
