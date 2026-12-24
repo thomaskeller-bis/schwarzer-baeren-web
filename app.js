@@ -1369,13 +1369,64 @@ function route() {
 /* Laufschrift unter dem Namen (z.B. «In Entstehung · Work in Progress»):
    öffentlich nur, wenn im Admin «Laufschrift zeigen» an ist (in ?vorschau/?ansicht immer) */
 function zeigeLaufschrift() {
-  const text = String(KONTAKT.laufschrift || "").trim();
-  if (!text || !(KONTAKT.laufschrift_zeigen || VORSCHAU || ANSICHT)) return;
+  const fest = festtage() && String(KONTAKT.festtage_laufschrift || "").trim();
+  const text = fest || String(KONTAKT.laufschrift || "").trim();
+  if (!text || !(fest || KONTAKT.laufschrift_zeigen || VORSCHAU || ANSICHT)) return;
   const stueck = `<span>${esc(text)}</span>`.repeat(4);
   document.querySelectorAll(".laufschrift").forEach((el) => {   /* Startseite und Projekte */
     el.innerHTML = `<span class="laufschrift-band">${stueck}${stueck}</span>`;
     el.hidden = false;
   });
+}
+
+/* Weihnachtsanstrich: Festtags-Laufschrift, Gruss im Fuss, leiser Schnee.
+   Öffentlich nur mit «festtage_zeigen», in ?vorschau/?ansicht immer; endet nach «festtage_bis».
+   ?festtage zum Testen, ?ohnefesttage zum Abschalten. */
+function festtage() {
+  const q = new URLSearchParams(location.search);
+  if (q.has("ohnefesttage")) return false;
+  if (q.has("festtage")) return true;
+  const bis = KONTAKT.festtage_bis ? new Date(KONTAKT.festtage_bis + "T23:59:59") : null;
+  if (bis && new Date() > bis) return false;
+  return !!(KONTAKT.festtage_zeigen || VORSCHAU || ANSICHT);
+}
+
+function starteSchnee() {
+  if (!festtage() || KONTAKT.festtage_schnee === false) return;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const c = document.createElement("canvas");
+  c.className = "schnee";
+  c.setAttribute("aria-hidden", "true");
+  document.body.appendChild(c);
+  const g = c.getContext("2d");
+  let w, h, flocken = [];
+  const neu = (oben) => ({
+    x: Math.random() * w, y: oben ? -5 : Math.random() * h,
+    r: 0.8 + Math.random() * 1.6, v: 0.25 + Math.random() * 0.45,
+    p: Math.random() * 6.28, s: 0.3 + Math.random() * 0.5,
+  });
+  const groesse = () => {
+    const d = Math.min(devicePixelRatio || 1, 2);
+    w = innerWidth; h = innerHeight;
+    c.width = w * d; c.height = h * d; g.setTransform(d, 0, 0, d, 0, 0);
+    const n = Math.round(Math.min(70, w / 22));
+    while (flocken.length < n) flocken.push(neu(false));
+    flocken.length = n;
+  };
+  groesse();
+  addEventListener("resize", groesse);
+  const male = () => {
+    g.clearRect(0, 0, w, h);
+    g.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--grau") || "#999";
+    g.globalAlpha = 0.55;
+    for (const f of flocken) {
+      f.y += f.v; f.p += 0.01; f.x += Math.sin(f.p) * f.s * 0.3;
+      if (f.y > h + 5) Object.assign(f, neu(true));
+      g.beginPath(); g.arc(f.x, f.y, f.r, 0, 6.283); g.fill();
+    }
+    requestAnimationFrame(male);
+  };
+  requestAnimationFrame(male);
 }
 
 function zurStartseite() {
@@ -1482,7 +1533,7 @@ async function start() {
   document.querySelectorAll("[data-name]").forEach((el) => (el.textContent = KONTAKT.name));
   $("#adresse").textContent = KONTAKT.adresse;
   if (KONTAKT.untertitel) $("#untertitel").textContent = KONTAKT.untertitel;
-  $("#hinweis").textContent = KONTAKT.hinweis || "";
+  $("#hinweis").textContent = (festtage() && KONTAKT.festtage_hinweis) || KONTAKT.hinweis || "";
   const mail = $("#mail");
   mail.textContent = KONTAKT.mail;
   mail.href = "mailto:" + KONTAKT.mail;
@@ -1497,6 +1548,7 @@ async function start() {
     if (knopf) starteMusik(knopf);
   });
   zeigeLaufschrift();
+  starteSchnee();
   /* Klick auf «Zum Schwarzen Bären» (oben und im Projekt) = zurück zur Startseite */
   document.querySelectorAll("a.wortmarke").forEach((marke) => {
     marke.href = "/" + location.search;

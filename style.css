@@ -103,6 +103,9 @@ video { width: 100%; background: var(--leer); }
 @keyframes laufen { to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .laufschrift-band { animation: none; } }
 
+/* Weihnachtsanstrich: leiser Schnee über allem, nicht anklickbar */
+.schnee { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 50; }
+
 .fuss {
   padding-block: 40px 28px;
   color: var(--grau);

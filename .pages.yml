@@ -233,6 +233,27 @@ content:
       - name: laufschrift_zeigen
         label: Laufschrift öffentlich zeigen (aus = nur in der Vorschau ?vorschau)
         type: boolean
+      - name: festtage_zeigen
+        label: "Weihnachtsanstrich öffentlich zeigen (Laufschrift, Gruss unten, Schnee; aus = nur in der Vorschau ?vorschau)"
+        type: boolean
+      - name: festtage_bis
+        label: Weihnachtsanstrich endet nach diesem Tag
+        type: date
+      - name: festtage_laufschrift
+        label: Laufschrift über die Festtage
+        type: string
+      - name: festtage_laufschrift_en
+        label: ↳ English (leer = deutscher Text)
+        type: string
+      - name: festtage_hinweis
+        label: Gruss unten über die Festtage
+        type: string
+      - name: festtage_hinweis_en
+        label: ↳ English (leer = deutscher Text)
+        type: string
+      - name: festtage_schnee
+        label: Schnee fallen lassen
+        type: boolean
       - name: hinweis
         label: Hinweis unten (z.B. Eröffnung, Öffnungszeiten)
         type: string
