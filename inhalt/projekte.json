@@ -1,6 +1,134 @@
 {
   "projekte": [
     {
+      "status": "aktuell",
+      "titel": "Erste gastronomische Einsätze",
+      "nummer": "08",
+      "cover": "/bilder/advaentsgass/cl-23.jpg",
+      "untertitel": "Was wir vor der Eröffnung schon gekocht und ausgeschenkt haben",
+      "text": "Noch bevor der Schwarze Bär öffnet, sind wir ab und zu schon unterwegs: mit einem Apéro, an einem Festival, mit einem Stand. So lernen wir als Team kochen, ausschenken und Gäste empfangen, und die Nachbarschaft lernt uns kennen.\n\n## Mieterapéro, 8. September 2026\n\nUnser erster Anlass, noch mitten auf der Baustelle an der Rheingasse 17. Die Stiftung Edith Maryon lud Interessierte für die Mietflächen ein, und wir machten den Apéro: Hummus, Focaccia, Tartelettes und kleine Häppchen, alles mit dem Veloanhänger gebracht. [Mehr zum Mieterapéro](#mieterapero)\n\n## Tapas Festival, 16. und 17. Oktober 2026\n\nZusammen mit dem Jazzcampus waren wir zwei Abende im Club des Jazzcampus. Am Samstag kam das Essen zum ersten Mal von uns: Saibling auf Roggen-Knäckebrot, Rande mit Ziegenfrischkäse, Herbstpilzcrème mit Eierschwämmen, Birnen-Carpaccio und unser Bären-Wermut. [Mehr zum Tapas Festival](#tapas)\n\n## Adväntsgass, 26. November bis 23. Dezember 2026\n\nVier Wochen lang standen wir als FOODTURE BÄREN mit einer Hütte an der Adväntsgass, direkt vor dem künftigen Bären. Auf dem Teller: Waffeln mit Kartoffeln aus der Region, Lion's Mane aus der Stadt, Fleisch einer alten Baselbieter Milchkuh und Läckerli-Abschnitten für die süsse Variante. Dazu fast jeden Abend Gäste aus unserem Netzwerk. [Mehr zur Adväntsgass](#advaentsgass)",
+      "bilder": [
+        {
+          "bild": "/bilder/advaentsgass/cl-23.jpg",
+          "text": "Adväntsgass: Waffel mit Siedfleisch, Vinaigrette und Meerrettich",
+          "text_en": "Adväntsgass: Waffle with boiled beef, vinaigrette and horseradish"
+        },
+        {
+          "bild": "/bilder/advaentsgass/cl-22.jpg",
+          "text": "Adväntsgass: Waffel mit Zwiebeln und Bergkäse",
+          "text_en": "Adväntsgass: Waffle with onions and mountain cheese"
+        },
+        {
+          "bild": "/bilder/advaentsgass/cl-24.jpg",
+          "text": "Adväntsgass: Waffel mit Pilz, Tofu und Senfkaviar",
+          "text_en": "Adväntsgass: Waffle with mushroom, tofu and mustard caviar"
+        },
+        {
+          "bild": "/bilder/advaentsgass/cl-25.jpg",
+          "text": "Adväntsgass: Waffel mit Läckerli, Apfel und Crème fraîche",
+          "text_en": "Adväntsgass: Waffle with Läckerli, apple and crème fraîche"
+        },
+        {
+          "bild": "/bilder/advaentsgass/cl-19.jpg",
+          "text": "Adväntsgass: Waffeln aus dem Eisen",
+          "text_en": "Adväntsgass: Waffles from the iron"
+        },
+        {
+          "bild": "/bilder/advaentsgass/cl-20.jpg",
+          "text": "Adväntsgass: Zwiebeln auf die Waffel",
+          "text_en": "Adväntsgass: Onions on the waffle"
+        },
+        {
+          "bild": "/bilder/advaentsgass/cl-21.jpg",
+          "text": "Adväntsgass: Anrichten",
+          "text_en": "Adväntsgass: Plating"
+        },
+        {
+          "bild": "/bilder/tapas/rueckblick-03.jpg",
+          "text": "Tapas Festival: Trucha ártica y pan crujiente de centeno",
+          "text_en": "Tapas Festival: Trucha ártica y pan crujiente de centeno"
+        },
+        {
+          "bild": "/bilder/tapas/rueckblick-02.jpg",
+          "text": "Tapas Festival: Remolacha y queso de cabra",
+          "text_en": "Tapas Festival: Remolacha y queso de cabra"
+        },
+        {
+          "bild": "/bilder/tapas/rueckblick-05.jpg",
+          "text": "Tapas Festival: Bosque otoñal",
+          "text_en": "Tapas Festival: Bosque otoñal"
+        },
+        {
+          "bild": "/bilder/tapas/rueckblick-04.jpg",
+          "text": "Tapas Festival: Carpaccio de pera",
+          "text_en": "Tapas Festival: Carpaccio de pera"
+        },
+        {
+          "bild": "/bilder/mieterapero/05.jpg",
+          "text": "Mieterapéro: Hummus, Tartelettes und kleine Häppchen",
+          "text_en": "Tenants' apéro: hummus, tartlets and small bites"
+        },
+        {
+          "bild": "/bilder/mieterapero/04.jpg",
+          "text": "Mieterapéro: Anrichten auf der Baustelle",
+          "text_en": "Tenants' apéro: plating on the building site"
+        },
+        {
+          "bild": "/bilder/mieterapero/03.jpg",
+          "text": "Mieterapéro: Vorbereitung",
+          "text_en": "Tenants' apéro: preparation"
+        }
+      ],
+      "listen": [
+        {
+          "titel": "Bisher",
+          "eintraege": [
+            {
+              "name": "Mieterapéro",
+              "rolle": "8. September 2026, mit der Stiftung Edith Maryon",
+              "link": "#mieterapero",
+              "name_en": "Tenants' apéro",
+              "rolle_en": "8 September 2026, with the Stiftung Edith Maryon"
+            },
+            {
+              "name": "Tapas Festival",
+              "rolle": "16. und 17. Oktober 2026, mit dem Jazzcampus",
+              "link": "#tapas",
+              "rolle_en": "16 and 17 October 2026, with the Jazzcampus"
+            },
+            {
+              "name": "Adväntsgass",
+              "rolle": "26. November bis 23. Dezember 2026, als FOODTURE BÄREN",
+              "link": "#advaentsgass",
+              "rolle_en": "26 November to 23 December 2026, as FOODTURE BÄREN"
+            }
+          ],
+          "titel_en": "So far"
+        },
+        {
+          "titel": "Fotos",
+          "eintraege": [
+            {
+              "name": "Claudia Link",
+              "rolle": "Adväntsgass",
+              "rolle_en": "Adväntsgass",
+              "link": "https://claudialink.ch"
+            },
+            {
+              "name": "Emilie",
+              "rolle": "Tapas Festival",
+              "rolle_en": "Tapas Festival"
+            }
+          ],
+          "titel_en": "Photos"
+        }
+      ],
+      "id": "gastronomie",
+      "titel_en": "First outings in hospitality",
+      "untertitel_en": "What we have cooked and served before opening",
+      "text_en": "Even before the Schwarzer Bär opens, we are out and about every now and then: with an apéro, at a festival, with a stall. This is how we learn as a team to cook, pour and welcome guests, and how the neighbourhood gets to know us.\n\n## Tenants' apéro, 8 September 2026\n\nOur first event, right in the middle of the building site at Rheingasse 17. The Stiftung Edith Maryon invited people interested in the rental spaces, and we did the apéro: hummus, focaccia, tartlets and small bites, all brought by bike trailer. [More about the tenants' apéro](#mieterapero)\n\n## Tapas Festival, 16 and 17 October 2026\n\nTogether with the Jazzcampus we spent two evenings at the Jazzcampus club. On Saturday the food came from us for the first time: char on rye crispbread, beetroot with fresh goat's cheese, autumn mushroom cream with chanterelles, pear carpaccio and our Bear vermouth. [More about the Tapas Festival](#tapas)\n\n## Adväntsgass, 26 November to 23 December 2026\n\nFor four weeks we had a hut at the Adväntsgass as FOODTURE BÄREN, right in front of the future Bear. On the plate: waffles with regional potatoes, lion's mane from the city, meat from an old Baselbiet dairy cow and Läckerli offcuts for the sweet version. And almost every evening, guests from our network. [More about the Adväntsgass](#advaentsgass)"
+    },
+    {
       "status": "archiv",
       "titel": "Adväntsgass",
       "nummer": "02",
@@ -635,104 +763,6 @@
       "titel_en": "Team",
       "untertitel_en": "Photographed by Gregor Brändli",
       "text_en": "There are four of us behind the Schwarzer Bär: Nora, Thomas, Valentin and Christoph. We bring different things with us from hospitality, business development and spatial design. We develop the concept together and bring in our networks.\n\nDeborah, Lisa and Stefan will join our team.\n\nThanks to Gregor Brändli for the photos."
-    },
-    {
-      "status": "aktuell",
-      "titel": "Erste gastronomische Einsätze",
-      "nummer": "08",
-      "cover": "/bilder/advaentsgass/cl-23.jpg",
-      "untertitel": "Was wir vor der Eröffnung schon gekocht und ausgeschenkt haben",
-      "text": "Noch bevor der Schwarze Bär öffnet, sind wir ab und zu schon unterwegs: mit einem Apéro, an einem Festival, mit einem Stand. So lernen wir als Team kochen, ausschenken und Gäste empfangen, und die Nachbarschaft lernt uns kennen.\n\n## Mieterapéro, 8. September 2026\n\nUnser erster Anlass, noch mitten auf der Baustelle an der Rheingasse 17. Die Stiftung Edith Maryon lud Interessierte für die Mietflächen ein, und wir machten den Apéro: Hummus, Focaccia, Tartelettes und kleine Häppchen, alles mit dem Veloanhänger gebracht. [Mehr zum Mieterapéro](#mieterapero)\n\n## Tapas Festival, 16. und 17. Oktober 2026\n\nZusammen mit dem Jazzcampus waren wir zwei Abende im Club des Jazzcampus. Am Samstag kam das Essen zum ersten Mal von uns: Saibling auf Roggen-Knäckebrot, Rande mit Ziegenfrischkäse, Herbstpilzcrème mit Eierschwämmen, Birnen-Carpaccio und unser Bären-Wermut. [Mehr zum Tapas Festival](#tapas)\n\n## Adväntsgass, 26. November bis 23. Dezember 2026\n\nVier Wochen lang standen wir als FOODTURE BÄREN mit einer Hütte an der Adväntsgass, direkt vor dem künftigen Bären. Auf dem Teller: Waffeln mit Kartoffeln aus der Region, Lion's Mane aus der Stadt, Fleisch einer alten Baselbieter Milchkuh und Läckerli-Abschnitten für die süsse Variante. Dazu fast jeden Abend Gäste aus unserem Netzwerk. [Mehr zur Adväntsgass](#advaentsgass)",
-      "bilder": [
-        {
-          "bild": "/bilder/advaentsgass/cl-23.jpg",
-          "text": "Adväntsgass: Waffel mit Siedfleisch, Vinaigrette und Meerrettich",
-          "text_en": "Adväntsgass: Waffle with boiled beef, vinaigrette and horseradish"
-        },
-        {
-          "bild": "/bilder/tapas/rueckblick-03.jpg",
-          "text": "Tapas Festival: Trucha ártica y pan crujiente de centeno",
-          "text_en": "Tapas Festival: Trucha ártica y pan crujiente de centeno"
-        },
-        {
-          "bild": "/bilder/tapas/rueckblick-02.jpg",
-          "text": "Tapas Festival: Remolacha y queso de cabra",
-          "text_en": "Tapas Festival: Remolacha y queso de cabra"
-        },
-        {
-          "bild": "/bilder/tapas/rueckblick-05.jpg",
-          "text": "Tapas Festival: Bosque otoñal",
-          "text_en": "Tapas Festival: Bosque otoñal"
-        },
-        {
-          "bild": "/bilder/tapas/rueckblick-04.jpg",
-          "text": "Tapas Festival: Carpaccio de pera",
-          "text_en": "Tapas Festival: Carpaccio de pera"
-        },
-        {
-          "bild": "/bilder/mieterapero/05.jpg",
-          "text": "Mieterapéro: Hummus, Tartelettes und kleine Häppchen",
-          "text_en": "Tenants' apéro: hummus, tartlets and small bites"
-        },
-        {
-          "bild": "/bilder/mieterapero/04.jpg",
-          "text": "Mieterapéro: Anrichten auf der Baustelle",
-          "text_en": "Tenants' apéro: plating on the building site"
-        },
-        {
-          "bild": "/bilder/mieterapero/03.jpg",
-          "text": "Mieterapéro: Vorbereitung",
-          "text_en": "Tenants' apéro: preparation"
-        }
-      ],
-      "listen": [
-        {
-          "titel": "Bisher",
-          "eintraege": [
-            {
-              "name": "Mieterapéro",
-              "rolle": "8. September 2026, mit der Stiftung Edith Maryon",
-              "link": "#mieterapero",
-              "name_en": "Tenants' apéro",
-              "rolle_en": "8 September 2026, with the Stiftung Edith Maryon"
-            },
-            {
-              "name": "Tapas Festival",
-              "rolle": "16. und 17. Oktober 2026, mit dem Jazzcampus",
-              "link": "#tapas",
-              "rolle_en": "16 and 17 October 2026, with the Jazzcampus"
-            },
-            {
-              "name": "Adväntsgass",
-              "rolle": "26. November bis 23. Dezember 2026, als FOODTURE BÄREN",
-              "link": "#advaentsgass",
-              "rolle_en": "26 November to 23 December 2026, as FOODTURE BÄREN"
-            }
-          ],
-          "titel_en": "So far"
-        },
-        {
-          "titel": "Fotos",
-          "eintraege": [
-            {
-              "name": "Claudia Link",
-              "rolle": "Adväntsgass",
-              "rolle_en": "Adväntsgass",
-              "link": "https://claudialink.ch"
-            },
-            {
-              "name": "Emilie",
-              "rolle": "Tapas Festival",
-              "rolle_en": "Tapas Festival"
-            }
-          ],
-          "titel_en": "Photos"
-        }
-      ],
-      "id": "gastronomie",
-      "titel_en": "First outings in hospitality",
-      "untertitel_en": "What we have cooked and served before opening",
-      "text_en": "Even before the Schwarzer Bär opens, we are out and about every now and then: with an apéro, at a festival, with a stall. This is how we learn as a team to cook, pour and welcome guests, and how the neighbourhood gets to know us.\n\n## Tenants' apéro, 8 September 2026\n\nOur first event, right in the middle of the building site at Rheingasse 17. The Stiftung Edith Maryon invited people interested in the rental spaces, and we did the apéro: hummus, focaccia, tartlets and small bites, all brought by bike trailer. [More about the tenants' apéro](#mieterapero)\n\n## Tapas Festival, 16 and 17 October 2026\n\nTogether with the Jazzcampus we spent two evenings at the Jazzcampus club. On Saturday the food came from us for the first time: char on rye crispbread, beetroot with fresh goat's cheese, autumn mushroom cream with chanterelles, pear carpaccio and our Bear vermouth. [More about the Tapas Festival](#tapas)\n\n## Adväntsgass, 26 November to 23 December 2026\n\nFor four weeks we had a hut at the Adväntsgass as FOODTURE BÄREN, right in front of the future Bear. On the plate: waffles with regional potatoes, lion's mane from the city, meat from an old Baselbiet dairy cow and Läckerli offcuts for the sweet version. And almost every evening, guests from our network. [More about the Adväntsgass](#advaentsgass)"
     },
     {
       "status": "archiv",
