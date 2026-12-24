@@ -1492,6 +1492,8 @@ async function start() {
     laden("inhalt/presse.json").catch(() => ({}))
   ]);
   PROJEKTE = Array.isArray(pj) ? pj : pj.projekte || [];
+  /* Video als Entwurf: nur in ?vorschau/?ansicht, öffentlich bleibt das Titelbild */
+  if (!(VORSCHAU || ANSICHT)) PROJEKTE.forEach((p) => { if (p.video_entwurf) delete p.video; });
 
   /* Englisch: nur wenn gewählt und freigegeben */
   const englischErlaubt = !!(KONTAKT.englisch_zeigen || VORSCHAU || ANSICHT);

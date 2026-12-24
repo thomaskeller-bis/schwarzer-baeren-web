@@ -951,7 +951,9 @@
           ]
         }
       ],
-      "kachel": 0.65
+      "kachel": 0.65,
+      "video": "/bilder/clubkarte/video.mp4",
+      "video_entwurf": true
     },
     {
       "status": "archiv",

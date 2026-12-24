@@ -58,6 +58,9 @@ content:
             type: file
             options:
               extensions: [mp4]
+          - name: video_entwurf
+            label: Video nur in der Vorschau zeigen (Entwurf; öffentlich bleibt das Titelbild)
+            type: boolean
           - name: video_instagram
             label: Video für Instagram (optional, Originalqualität – nur für die Seite /media)
             type: file
