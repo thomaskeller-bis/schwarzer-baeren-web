@@ -54,10 +54,10 @@ content:
             label: Titelbild auf der Startseite (leer = «Fotos folgen»)
             type: image
           - name: video
-            label: Video statt Titelbild (optional, MP4, kurz und ohne Ton – läuft auf der Startseite in Schleife)
+            label: Video statt Titelbild (optional, MP4 oder kurzes GIF, ohne Ton – läuft auf der Startseite in Schleife)
             type: file
             options:
-              extensions: [mp4]
+              extensions: [mp4, gif]
           - name: video_entwurf
             label: Video nur in der Vorschau zeigen (Entwurf; öffentlich bleibt das Titelbild)
             type: boolean

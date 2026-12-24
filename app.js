@@ -211,6 +211,8 @@ function absaetze(text) {
 /* Video statt Titelbild: läuft stumm in Schleife. Das Titelbild dient als Vorschaubild. */
 const RUHIG = matchMedia("(prefers-reduced-motion: reduce)").matches;
 function videoHtml(src, poster, klasse) {
+  /* kurze GIFs (wenige Bilder) direkt als Bild, das ist kleiner als ein Video */
+  if (/\.gif$/i.test(src)) return `<img class="${klasse}" src="${esc(pfad(RUHIG && poster ? poster : src))}" alt="">`;  /* «weniger Bewegung»: Titelbild */
   return `<video class="${klasse}" src="${esc(pfad(src))}"${poster ? ` poster="${esc(pfad(poster))}"` : ""}
     width="720" height="900" muted loop playsinline preload="metadata"${RUHIG ? " controls" : " autoplay"}></video>`;
 }
